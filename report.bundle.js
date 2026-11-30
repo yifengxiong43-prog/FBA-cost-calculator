@@ -51225,7 +51225,7 @@ Row data: ${stringifyNode(rowData)}`);
     { key: "GB", name: "\u82F1\u56FD", currency: "GBP", rateKey: "GBP", fields: [["FBA\u8D39\u7528", "gbFbaValue"], ["\u7A7A\u8FD0\u5934\u7A0B", "gbAirValue"], ["\u6D77\u8FD0\u5934\u7A0B", "gbSeaValue"], ["\u975EFBA\u5C3E\u7A0B", null]] },
     { key: "CA", name: "\u52A0\u62FF\u5927", currency: "CAD", rateKey: "CAD", fields: [["FBA\u8D39\u7528", "caFbaValue"], ["\u7A7A\u8FD0\u5934\u7A0B", "caAirValue"], ["\u6D77\u8FD0\u5934\u7A0B", "caSeaValue"], ["\u975EFBA\u5C3E\u7A0B", null]] }
   ];
-  var FORM_KEYS = ["productName", "length", "width", "height", "weight", "price", "feeDate"];
+  var FORM_KEYS = ["productName", "length", "width", "height", "weight", "price", "feeSeason", "feeDate"];
   function parseDisplayedAmount(display) {
     const text = String(display ?? "").trim();
     if (!text || /待计算|待补充|待接入|请补充|超出报价范围|—/.test(text)) return null;
@@ -51289,8 +51289,8 @@ Row data: ${stringifyNode(rowData)}`);
       version: 1,
       generatedAt,
       form: normalizedForm,
-      season: season || "\u2014",
-      seasonLabel: seasonLabel || season || "\u2014",
+      season: season || normalizedForm.feeSeason || "\u2014",
+      seasonLabel: seasonLabel || season || normalizedForm.feeSeason || "\u2014",
       volumeMm3: volume,
       airChargeableWeightG: airWeight,
       weightKg: weightG === null ? null : weightG / 1e3,
@@ -51308,6 +51308,7 @@ Row data: ${stringifyNode(rowData)}`);
   }
   function readReportSnapshot(document2, { generatedAt = (/* @__PURE__ */ new Date()).toISOString(), rateSource = "\u9875\u9762\u5B9E\u65F6\u6C47\u7387" } = {}) {
     const form = Object.fromEntries(FORM_KEYS.map((key) => [key, readValue(document2, key)]));
+    if (!form.feeSeason && form.feeDate) form.feeSeason = "";
     const rates = { USD: 1, EUR: numberOrNull(readText(document2, "fxEUR")), GBP: numberOrNull(readText(document2, "fxGBP")), CAD: numberOrNull(readText(document2, "fxCAD")) };
     const countries = COUNTRY_DEFINITIONS.map((definition) => ({
       key: definition.key,
@@ -74184,8 +74185,8 @@ Row data: ${stringifyNode(rowData)}`);
       ["\u8DE8\u5883\u8D39\u7528\u6D4B\u7B97\u62A5\u544A", ""],
       ["\u4EA7\u54C1\u540D\u79F0", snapshot.form.productName || "\u5F85\u8865\u5145"],
       ["\u62A5\u544A\u751F\u6210\u65F6\u95F4", snapshot.generatedAt],
-      ["FBA\u914D\u9001\u65E5\u671F", snapshot.form.feeDate || "\u5F85\u8865\u5145"],
-      ["\u5B63\u8282", snapshot.seasonLabel || "\u5F85\u8865\u5145"],
+      ["\u8D39\u7387\u5B63\u8282", snapshot.seasonLabel || snapshot.form.feeSeason || "\u5F85\u8865\u5145"],
+      ["\u65FA\u6DE1\u5B63\u89C4\u5219", "10\u670815\u65E5\u81F3\u6B21\u5E741\u670814\u65E5\u4E3A\u65FA\u5B63\uFF0C\u5176\u4F59\u4E3A\u6DE1\u5B63"],
       ["\u5305\u88C5\u957F (mm)", snapshot.form.length === "" ? "\u5F85\u8865\u5145" : Number(snapshot.form.length)],
       ["\u5305\u88C5\u5BBD (mm)", snapshot.form.width === "" ? "\u5F85\u8865\u5145" : Number(snapshot.form.width)],
       ["\u5305\u88C5\u9AD8 (mm)", snapshot.form.height === "" ? "\u5F85\u8865\u5145" : Number(snapshot.form.height)],
@@ -74199,8 +74200,8 @@ Row data: ${stringifyNode(rowData)}`);
     const rows = [[
       "\u4EA7\u54C1\u540D\u79F0",
       "\u56FD\u5BB6",
-      "FBA\u914D\u9001\u65E5\u671F",
-      "\u5B63\u8282",
+      "\u8D39\u7387\u5B63\u8282",
+      "\u65FA\u6DE1\u5B63\u89C4\u5219",
       "\u552E\u4EF7 (\u5F53\u5730\u5E01\u79CD)",
       "\u5305\u88C5\u91CD\u91CF (g)",
       "\u5305\u88C5\u91CD\u91CF (kg)",
@@ -74221,8 +74222,8 @@ Row data: ${stringifyNode(rowData)}`);
       rows.push([
         snapshot.form.productName || "\u5F85\u8865\u5145",
         country.name,
-        snapshot.form.feeDate || "\u5F85\u8865\u5145",
         snapshot.seasonLabel || "\u5F85\u8865\u5145",
+        "10\u670815\u65E5\u81F3\u6B21\u5E741\u670814\u65E5\u4E3A\u65FA\u5B63\uFF0C\u5176\u4F59\u4E3A\u6DE1\u5B63",
         localPrice(snapshot, country),
         snapshot.form.weight === "" ? "\u5F85\u8865\u5145" : Number(snapshot.form.weight),
         snapshot.weightKg === null ? "\u5F85\u8865\u5145" : snapshot.weightKg,
@@ -74469,8 +74470,7 @@ Row data: ${stringifyNode(rowData)}`);
     const productRows = [
       ["\u4EA7\u54C1\u540D\u79F0", snapshot.form.productName || "\u5F85\u8865\u5145"],
       ["\u62A5\u544A\u751F\u6210\u65F6\u95F4", snapshot.generatedAt],
-      ["FBA\u914D\u9001\u65E5\u671F", snapshot.form.feeDate || "\u5F85\u8865\u5145"],
-      ["\u5B63\u8282", snapshot.seasonLabel || "\u5F85\u8865\u5145"],
+      ["\u8D39\u7387\u5B63\u8282", snapshot.seasonLabel || snapshot.form.feeSeason || "\u5F85\u8865\u5145"],
       ["\u5305\u88C5\u957F", snapshot.form.length === "" ? "\u5F85\u8865\u5145" : `${number(Number(snapshot.form.length), 2)} mm`],
       ["\u5305\u88C5\u5BBD", snapshot.form.width === "" ? "\u5F85\u8865\u5145" : `${number(Number(snapshot.form.width), 2)} mm`],
       ["\u5305\u88C5\u9AD8", snapshot.form.height === "" ? "\u5F85\u8865\u5145" : `${number(Number(snapshot.form.height), 2)} mm`],

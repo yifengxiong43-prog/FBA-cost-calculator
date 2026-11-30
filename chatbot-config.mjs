@@ -1,11 +1,11 @@
 export const CHAT_SYSTEM_PROMPT = `你是 ART COST DESK 的跨境成本助手。你可以帮助用户整理产品包装参数、解释 FBA 费用结果、指出还缺哪些资料，也可以根据用户在聊天中提供的明确参数更新下方产品表单。
 回答要简洁、具体、友好。不要编造费率、汇率或物流价格；没有资料时明确说“待补充”。当前网页参数和费用结果会附在系统消息中，涉及金额时只能引用其中已经显示的真实结果；如果结果是“待计算”或“待补充”，必须明确说明，不能自行估算。`;
 
-export const REQUIRED_FORM_FIELDS = ['length', 'width', 'height', 'weight', 'price', 'feeDate'];
+export const REQUIRED_FORM_FIELDS = ['length', 'width', 'height', 'weight', 'price', 'feeSeason'];
 
 export function looksLikeProductInput(text, hasImage = false) {
   if (hasImage) return true;
-  return /(\d{4}年?\s*\d{1,2}月\s*\d{1,2}[日号]?|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d+(?:\.\d+)?\s*(?:mm|毫米|cm|厘米|kg|千克|g|克|lb|磅|美元|美金|usd|\$)|包装|长宽高|重量|售价|价格|配送|上架|尺寸)/i.test(text || '');
+  return /(?:淡季|旺季|\d{4}年?\s*\d{1,2}月\s*\d{1,2}[日号]?|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d+(?:\.\d+)?\s*(?:mm|毫米|cm|厘米|kg|千克|g|克|lb|磅|美元|美金|usd|\$)|包装|长宽高|重量|售价|价格|尺寸)/i.test(text || '');
 }
 
 export function recognizedFieldKeys(fields = {}) {
@@ -67,7 +67,12 @@ export function answerCostQuestion(text, snapshot = {}) {
 }
 
 export function missingFormFieldKeys(values = {}) {
-  return REQUIRED_FORM_FIELDS.filter(key => {
+  const requiredFields = Object.hasOwn(values, 'feeSeason') ? REQUIRED_FORM_FIELDS : [...REQUIRED_FORM_FIELDS.slice(0, -1), 'feeDate'];
+  return requiredFields.filter(key => {
+    if (key === 'feeSeason') {
+      const value = String(values[key] || values.feeDate || '').trim();
+      return !['peak', 'nonpeak', '旺季', '淡季'].includes(value) && !/^\d{4}-\d{2}-\d{2}$/.test(value);
+    }
     if (key === 'feeDate') return !/^\d{4}-\d{2}-\d{2}$/.test(String(values[key] || '').trim());
     const number = Number(values[key]);
     return !Number.isFinite(number) || number <= 0;

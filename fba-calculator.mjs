@@ -62,23 +62,44 @@ export function getUsFeeSeason(date) {
 
 export const getCanadaFeeSeason = getUsFeeSeason;
 
-function validateCommon({ dimensionsMm, weightG, priceUsd, date }, requirePrice = true) {
+// The page exposes an explicit season selector. Keep the date based helper
+// above for old snapshots and callers, while allowing the calculator to run
+// without inventing a calendar date.
+export function normalizeFeeSeason(value) {
+  if (value === '旺季' || value === 'peak') return '旺季';
+  if (value === '淡季' || value === 'nonpeak' || value === 'offpeak') return '淡季';
+  return null;
+}
+
+export function getSelectedFeeSeason(value) {
+  const season = normalizeFeeSeason(value);
+  if (!season) return null;
+  return { season, ratePeriod: season === '旺季' ? '当前选择：旺季' : '当前选择：淡季' };
+}
+
+function resolveFeeSeason(date, season) {
+  if (season) return getSelectedFeeSeason(season);
+  return getUsFeeSeason(date);
+}
+
+function validateCommon({ dimensionsMm, weightG, priceUsd, date, season }, requirePrice = true) {
   if (!Array.isArray(dimensionsMm) || dimensionsMm.length !== 3 || dimensionsMm.some(value => !Number.isFinite(value) || value <= 0)
-    || !Number.isFinite(weightG) || weightG <= 0 || (requirePrice && (!Number.isFinite(priceUsd) || priceUsd <= 0)) || !parseDate(date)) {
-    throw new TypeError(requirePrice ? '请提供有效的包装尺寸、重量、售价和配送日期。' : '请提供有效的包装尺寸、重量和配送日期。');
+    || !Number.isFinite(weightG) || weightG <= 0 || (requirePrice && (!Number.isFinite(priceUsd) || priceUsd <= 0)) || !resolveFeeSeason(date, season)) {
+    throw new TypeError(requirePrice ? '请提供有效的包装尺寸、重量、售价和淡旺季。' : '请提供有效的包装尺寸、重量和淡旺季。');
   }
 }
 
-function usRatesFor(date, season) {
-  const year = Number(date.slice(0, 4));
-  const rateYear = season.season === '旺季' ? Number(season.ratePeriod.slice(0, 4)) : year;
-  return { rates: season.season === '旺季' ? US_PEAK_RATES[String(rateYear)] : US_RATES[String(year)], rateYear };
+function usRatesFor(date, season, explicitSeason) {
+  const dateYear = date ? Number(date.slice(0, 4)) : null;
+  const rateYear = explicitSeason ? (season.season === '旺季' ? 2026 : 2027)
+    : (season.season === '旺季' ? Number(season.ratePeriod.slice(0, 4)) : dateYear);
+  return { rates: season.season === '旺季' ? US_PEAK_RATES[String(rateYear)] : US_RATES[String(rateYear)], rateYear };
 }
 
-export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _providedDimensionalWeightG, priceUsd, date }) {
-  validateCommon({ dimensionsMm, weightG, priceUsd, date });
-  const feeSeason = getUsFeeSeason(date);
-  const { rates, rateYear } = usRatesFor(date, feeSeason);
+export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _providedDimensionalWeightG, priceUsd, date, season }) {
+  validateCommon({ dimensionsMm, weightG, priceUsd, date, season });
+  const feeSeason = resolveFeeSeason(date, season);
+  const { rates, rateYear } = usRatesFor(date, feeSeason, Boolean(season));
   if (!rates) return { status: 'missing_rate', total: null, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, reason: `${feeSeason.ratePeriod} 的美国费率资料尚未导入。` };
 
   const inches = dimensionsMm.map(value => value / 25.4).sort((a, b) => b - a);
@@ -114,11 +135,11 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
   return { status: 'ok', currency: 'USD', tier, billedWeightLb, total: Math.round(baseFee * 100) / 100, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, rateYear };
 }
 
-export function calculateCanadaFba({ dimensionsMm, weightG, sizeTier = 'large-standard', date }) {
-  validateCommon({ dimensionsMm, weightG, date }, false);
-  const feeSeason = getCanadaFeeSeason(date);
-  const year = Number(date.slice(0, 4));
-  const rateYear = feeSeason.season === '旺季' ? Number(feeSeason.ratePeriod.slice(0, 4)) : year;
+export function calculateCanadaFba({ dimensionsMm, weightG, sizeTier = 'large-standard', date, season }) {
+  validateCommon({ dimensionsMm, weightG, date, season }, false);
+  const feeSeason = resolveFeeSeason(date, season);
+  const rateYear = season ? (feeSeason.season === '旺季' ? 2026 : 2027)
+    : (feeSeason.season === '旺季' ? Number(feeSeason.ratePeriod.slice(0, 4)) : Number(date.slice(0, 4)));
   const roundedG = Math.ceil(Math.max(weightG, dimensionsMm[0] * dimensionsMm[1] * dimensionsMm[2] / 5000) / 100 - 1e-10) * 100;
   const tier = sizeTier === 'small-standard-1' || sizeTier === 'small' ? 'small' : 'large';
   let total;

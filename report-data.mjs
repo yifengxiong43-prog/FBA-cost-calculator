@@ -5,7 +5,7 @@ const COUNTRY_DEFINITIONS = [
   { key: 'CA', name: '加拿大', currency: 'CAD', rateKey: 'CAD', fields: [['FBA费用', 'caFbaValue'], ['空运头程', 'caAirValue'], ['海运头程', 'caSeaValue'], ['非FBA尾程', null]] }
 ];
 
-const FORM_KEYS = ['productName', 'length', 'width', 'height', 'weight', 'price', 'feeDate'];
+const FORM_KEYS = ['productName', 'length', 'width', 'height', 'weight', 'price', 'feeSeason', 'feeDate'];
 
 export function parseDisplayedAmount(display) {
   const text = String(display ?? '').trim();
@@ -78,8 +78,8 @@ export function buildReportSnapshot({ form = {}, countries = [], rates = {}, rat
     version: 1,
     generatedAt,
     form: normalizedForm,
-    season: season || '—',
-    seasonLabel: seasonLabel || season || '—',
+    season: season || normalizedForm.feeSeason || '—',
+    seasonLabel: seasonLabel || season || normalizedForm.feeSeason || '—',
     volumeMm3: volume,
     airChargeableWeightG: airWeight,
     weightKg: weightG === null ? null : weightG / 1000,
@@ -98,6 +98,7 @@ export function buildReportSnapshot({ form = {}, countries = [], rates = {}, rat
 
 export function readReportSnapshot(document, { generatedAt = new Date().toISOString(), rateSource = '页面实时汇率' } = {}) {
   const form = Object.fromEntries(FORM_KEYS.map(key => [key, readValue(document, key)]));
+  if (!form.feeSeason && form.feeDate) form.feeSeason = '';
   const rates = { USD: 1, EUR: numberOrNull(readText(document, 'fxEUR')), GBP: numberOrNull(readText(document, 'fxGBP')), CAD: numberOrNull(readText(document, 'fxCAD')) };
   const countries = COUNTRY_DEFINITIONS.map(definition => ({
     key: definition.key,
