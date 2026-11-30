@@ -1,3 +1,5 @@
+import { getSelectedFeeSeason } from './fba-calculator.mjs';
+
 const LOCAL_RATES = {
   GB: {
     currency: 'GBP',
@@ -35,16 +37,24 @@ export function getEuropeFeeSeason(date) {
   return { season: '淡季', ratePeriod: `${year}-01-15 至 ${year}-10-14`, rateYear: 2026 };
 }
 
+function resolveEuropeSeason(date, season) {
+  if (season) {
+    const selected = getSelectedFeeSeason(season);
+    return selected ? { ...selected, rateYear: 2026 } : null;
+  }
+  return getEuropeFeeSeason(date);
+}
+
 function fits(dimensionsMm, maxDimensionsMm) {
   const dimensions = [...dimensionsMm].sort((a, b) => b - a);
   const max = [...maxDimensionsMm].sort((a, b) => b - a);
   return dimensions.every((value, index) => value <= max[index] + 1e-10);
 }
 
-function validate({ country, dimensionsMm, weightG, date }) {
+function validate({ country, dimensionsMm, weightG, date, season }) {
   if (!LOCAL_RATES[country] || !Array.isArray(dimensionsMm) || dimensionsMm.length !== 3
     || dimensionsMm.some(value => !Number.isFinite(value) || value <= 0)
-    || !Number.isFinite(weightG) || weightG <= 0 || !parseDate(date)) return false;
+    || !Number.isFinite(weightG) || weightG <= 0 || !resolveEuropeSeason(date, season)) return false;
   return true;
 }
 
@@ -63,9 +73,9 @@ function findTier(rates, dimensionsMm, weightG, requestedSizeTier) {
   return null;
 }
 
-export function calculateEuropeFba({ country, dimensionsMm, weightG, date, sizeTier }) {
-  if (!validate({ country, dimensionsMm, weightG, date })) return { status: 'unsupported', total: null, reason: '请提供有效的英国或德国包装尺寸、重量和配送日期。' };
-  const season = getEuropeFeeSeason(date);
+export function calculateEuropeFba({ country, dimensionsMm, weightG, date, season: selectedSeason, sizeTier }) {
+  if (!validate({ country, dimensionsMm, weightG, date, season: selectedSeason })) return { status: 'unsupported', total: null, reason: '请提供有效的英国或德国包装尺寸、重量和淡旺季。' };
+  const season = resolveEuropeSeason(date, selectedSeason);
   const rates = LOCAL_RATES[country];
   const selected = findTier(rates, dimensionsMm, weightG, sizeTier);
   if (!selected) return { status: 'unsupported', country, total: null, reason: '包装尺寸或重量超出英国、德国“小号标准尺寸 1／大号标准尺寸”费率范围。' };

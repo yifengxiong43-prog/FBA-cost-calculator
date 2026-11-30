@@ -57051,10 +57051,10 @@ var RELAY_CONFIG_ENDPOINT = isLocal ? `${window.location.origin}/proxy/config` :
 // chatbot-config.mjs
 var CHAT_SYSTEM_PROMPT = `\u4F60\u662F ART COST DESK \u7684\u8DE8\u5883\u6210\u672C\u52A9\u624B\u3002\u4F60\u53EF\u4EE5\u5E2E\u52A9\u7528\u6237\u6574\u7406\u4EA7\u54C1\u5305\u88C5\u53C2\u6570\u3001\u89E3\u91CA FBA \u8D39\u7528\u7ED3\u679C\u3001\u6307\u51FA\u8FD8\u7F3A\u54EA\u4E9B\u8D44\u6599\uFF0C\u4E5F\u53EF\u4EE5\u6839\u636E\u7528\u6237\u5728\u804A\u5929\u4E2D\u63D0\u4F9B\u7684\u660E\u786E\u53C2\u6570\u66F4\u65B0\u4E0B\u65B9\u4EA7\u54C1\u8868\u5355\u3002
 \u56DE\u7B54\u8981\u7B80\u6D01\u3001\u5177\u4F53\u3001\u53CB\u597D\u3002\u4E0D\u8981\u7F16\u9020\u8D39\u7387\u3001\u6C47\u7387\u6216\u7269\u6D41\u4EF7\u683C\uFF1B\u6CA1\u6709\u8D44\u6599\u65F6\u660E\u786E\u8BF4\u201C\u5F85\u8865\u5145\u201D\u3002\u5F53\u524D\u7F51\u9875\u53C2\u6570\u548C\u8D39\u7528\u7ED3\u679C\u4F1A\u9644\u5728\u7CFB\u7EDF\u6D88\u606F\u4E2D\uFF0C\u6D89\u53CA\u91D1\u989D\u65F6\u53EA\u80FD\u5F15\u7528\u5176\u4E2D\u5DF2\u7ECF\u663E\u793A\u7684\u771F\u5B9E\u7ED3\u679C\uFF1B\u5982\u679C\u7ED3\u679C\u662F\u201C\u5F85\u8BA1\u7B97\u201D\u6216\u201C\u5F85\u8865\u5145\u201D\uFF0C\u5FC5\u987B\u660E\u786E\u8BF4\u660E\uFF0C\u4E0D\u80FD\u81EA\u884C\u4F30\u7B97\u3002`;
-var REQUIRED_FORM_FIELDS = ["length", "width", "height", "weight", "price", "feeDate"];
+var REQUIRED_FORM_FIELDS = ["length", "width", "height", "weight", "price", "feeSeason"];
 function looksLikeProductInput(text, hasImage = false) {
   if (hasImage) return true;
-  return /(\d{4}年?\s*\d{1,2}月\s*\d{1,2}[日号]?|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d+(?:\.\d+)?\s*(?:mm|毫米|cm|厘米|kg|千克|g|克|lb|磅|美元|美金|usd|\$)|包装|长宽高|重量|售价|价格|配送|上架|尺寸)/i.test(text || "");
+  return /(?:淡季|旺季|\d{4}年?\s*\d{1,2}月\s*\d{1,2}[日号]?|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d+(?:\.\d+)?\s*(?:mm|毫米|cm|厘米|kg|千克|g|克|lb|磅|美元|美金|usd|\$)|包装|长宽高|重量|售价|价格|尺寸)/i.test(text || "");
 }
 function recognizedFieldKeys(fields = {}) {
   return Object.keys(fields).filter((key) => fields[key]?.status === "recognized");
@@ -57106,7 +57106,12 @@ function answerCostQuestion(text, snapshot = {}) {
   return `\u6309\u53F3\u4FA7\u5DF2\u663E\u793A\u7684\u5B9E\u9645\u91D1\u989D\u6298\u7B97\uFF0C\u5F53\u524D\u6700\u4F4E\u7684\u662F${lowest.name}\uFF08${lowest.totalUsd.toFixed(2)} USD\uFF09\u3002${note}`.trim();
 }
 function missingFormFieldKeys(values = {}) {
-  return REQUIRED_FORM_FIELDS.filter((key) => {
+  const requiredFields = Object.hasOwn(values, "feeSeason") ? REQUIRED_FORM_FIELDS : [...REQUIRED_FORM_FIELDS.slice(0, -1), "feeDate"];
+  return requiredFields.filter((key) => {
+    if (key === "feeSeason") {
+      const value = String(values[key] || values.feeDate || "").trim();
+      return !["peak", "nonpeak", "\u65FA\u5B63", "\u6DE1\u5B63"].includes(value) && !/^\d{4}-\d{2}-\d{2}$/.test(value);
+    }
     if (key === "feeDate") return !/^\d{4}-\d{2}-\d{2}$/.test(String(values[key] || "").trim());
     const number = Number(values[key]);
     return !Number.isFinite(number) || number <= 0;
@@ -57160,9 +57165,9 @@ var apiConfig = () => getStoredChatConfig(window.localStorage, {
   endpoint: document.querySelector("#apiEndpoint")?.value,
   model: document.querySelector("#apiModel")?.value
 });
-var missingLabels = { length: "\u5305\u88C5\u957F", width: "\u5305\u88C5\u5BBD", height: "\u5305\u88C5\u9AD8", weight: "\u5305\u88C5\u91CD\u91CF", price: "\u552E\u4EF7", feeDate: "FBA\u914D\u9001\u65E5\u671F" };
+var missingLabels = { length: "\u5305\u88C5\u957F", width: "\u5305\u88C5\u5BBD", height: "\u5305\u88C5\u9AD8", weight: "\u5305\u88C5\u91CD\u91CF", price: "\u552E\u4EF7", feeSeason: "FBA\u8D39\u7387\u5B63\u8282" };
 function currentFormValues() {
-  return Object.fromEntries(["productName", "length", "width", "height", "weight", "price", "feeDate"].map((key) => [key, document.querySelector(`#${key}`)?.value || ""]));
+  return Object.fromEntries(["productName", "length", "width", "height", "weight", "price", "feeSeason"].map((key) => [key, document.querySelector(`#${key}`)?.value || ""]));
 }
 function missingReply(missing) {
   return missing.length ? `\u8FD8\u7F3A\u5C11${missingLabels[missing[0]]}\uFF0C\u8BF7\u5148\u8865\u5145\u8FD9\u4E00\u9879\u3002` : "\u53C2\u6570\u5DF2\u5B8C\u6574\u8BC6\u522B\uFF0C\u8BF7\u5728\u786E\u8BA4\u5361\u4E2D\u6838\u5BF9\u540E\u70B9\u51FB\u201C\u786E\u8BA4\u8BA1\u7B97\u201D\u3002";
@@ -57208,7 +57213,7 @@ function readPageSnapshot() {
   return { form: currentFormValues(), rates, countries };
 }
 function formSummaryReply(values) {
-  const labels = { productName: "\u4EA7\u54C1\u540D\u79F0", length: "\u5305\u88C5\u957F", width: "\u5305\u88C5\u5BBD", height: "\u5305\u88C5\u9AD8", weight: "\u5305\u88C5\u91CD\u91CF", price: "\u552E\u4EF7", feeDate: "FBA\u914D\u9001\u65E5\u671F" };
+  const labels = { productName: "\u4EA7\u54C1\u540D\u79F0", length: "\u5305\u88C5\u957F", width: "\u5305\u88C5\u5BBD", height: "\u5305\u88C5\u9AD8", weight: "\u5305\u88C5\u91CD\u91CF", price: "\u552E\u4EF7", feeSeason: "FBA\u8D39\u7387\u5B63\u8282" };
   const missing = missingFormFieldKeys(values);
   const entries = Object.entries(labels).map(([key, label]) => `${label}\uFF1A${values[key] || "\u5F85\u8865\u5145"}`);
   return `${entries.join("\uFF1B")}\u3002${missing.length ? `\u8FD8\u7F3A\u5C11\uFF1A${missing.map((key) => labels[key]).join("\u3001")}\u3002` : "\u5FC5\u586B\u53C2\u6570\u5DF2\u5B8C\u6574\u3002"}`;
@@ -57352,8 +57357,8 @@ function UserMessage() {
 }
 function ConfirmationCard({ data }) {
   const [state, setState] = (0, import_react29.useState)("pending");
-  const labels = { productName: "\u4EA7\u54C1\u540D\u79F0", length: "\u5305\u88C5\u957F (mm)", width: "\u5305\u88C5\u5BBD (mm)", height: "\u5305\u88C5\u9AD8 (mm)", weight: "\u5305\u88C5\u91CD\u91CF (g)", price: "\u552E\u4EF7 (USD)", feeDate: "FBA\u914D\u9001\u65E5\u671F" };
-  const missingLabels2 = { length: "\u5305\u88C5\u957F", width: "\u5305\u88C5\u5BBD", height: "\u5305\u88C5\u9AD8", weight: "\u5305\u88C5\u91CD\u91CF", price: "\u552E\u4EF7", feeDate: "FBA\u914D\u9001\u65E5\u671F" };
+  const labels = { productName: "\u4EA7\u54C1\u540D\u79F0", length: "\u5305\u88C5\u957F (mm)", width: "\u5305\u88C5\u5BBD (mm)", height: "\u5305\u88C5\u9AD8 (mm)", weight: "\u5305\u88C5\u91CD\u91CF (g)", price: "\u552E\u4EF7 (USD)", feeSeason: "FBA\u8D39\u7387\u5B63\u8282" };
+  const missingLabels2 = { length: "\u5305\u88C5\u957F", width: "\u5305\u88C5\u5BBD", height: "\u5305\u88C5\u9AD8", weight: "\u5305\u88C5\u91CD\u91CF", price: "\u552E\u4EF7", feeSeason: "FBA\u8D39\u7387\u5B63\u8282" };
   const confirm = () => {
     if (data.missing?.length) return;
     window.__artCostDeskCalculate?.();

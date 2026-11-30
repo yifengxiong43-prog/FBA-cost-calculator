@@ -49,8 +49,8 @@ export function buildWorkbook(snapshot) {
     ['跨境费用测算报告', ''],
     ['产品名称', snapshot.form.productName || '待补充'],
     ['报告生成时间', snapshot.generatedAt],
-    ['FBA配送日期', snapshot.form.feeDate || '待补充'],
-    ['季节', snapshot.seasonLabel || '待补充'],
+    ['费率季节', snapshot.seasonLabel || snapshot.form.feeSeason || '待补充'],
+    ['旺淡季规则', '10月15日至次年1月14日为旺季，其余为淡季'],
     ['包装长 (mm)', snapshot.form.length === '' ? '待补充' : Number(snapshot.form.length)],
     ['包装宽 (mm)', snapshot.form.width === '' ? '待补充' : Number(snapshot.form.width)],
     ['包装高 (mm)', snapshot.form.height === '' ? '待补充' : Number(snapshot.form.height)],
@@ -62,7 +62,7 @@ export function buildWorkbook(snapshot) {
     ['空运计费重 (g)', snapshot.airChargeableWeightG ?? '待补充']
   ];
   const rows = [[
-    '产品名称', '国家', 'FBA配送日期', '季节', '售价 (当地币种)', '包装重量 (g)', '包装重量 (kg)', '包装重量 (lb)',
+    '产品名称', '国家', '费率季节', '旺淡季规则', '售价 (当地币种)', '包装重量 (g)', '包装重量 (kg)', '包装重量 (lb)',
     '包装长 (mm)', '包装宽 (mm)', '包装高 (mm)', '包装体积 (mm³)', '空运计费重 (g)', '当地币种',
     'FBA费用 (当地币种/件)', '空运头程 (当地币种/件)', '海运头程 (当地币种/件)', '非FBA尾程 (当地币种/件)'
   ]];
@@ -71,8 +71,8 @@ export function buildWorkbook(snapshot) {
     rows.push([
       snapshot.form.productName || '待补充',
       country.name,
-      snapshot.form.feeDate || '待补充',
       snapshot.seasonLabel || '待补充',
+      '10月15日至次年1月14日为旺季，其余为淡季',
       localPrice(snapshot, country),
       snapshot.form.weight === '' ? '待补充' : Number(snapshot.form.weight),
       snapshot.weightKg === null ? '待补充' : snapshot.weightKg,
@@ -319,8 +319,7 @@ export function buildPdfDefinition(snapshot) {
   const productRows = [
     ['产品名称', snapshot.form.productName || '待补充'],
     ['报告生成时间', snapshot.generatedAt],
-    ['FBA配送日期', snapshot.form.feeDate || '待补充'],
-    ['季节', snapshot.seasonLabel || '待补充'],
+    ['费率季节', snapshot.seasonLabel || snapshot.form.feeSeason || '待补充'],
     ['包装长', snapshot.form.length === '' ? '待补充' : `${number(Number(snapshot.form.length), 2)} mm`],
     ['包装宽', snapshot.form.width === '' ? '待补充' : `${number(Number(snapshot.form.width), 2)} mm`],
     ['包装高', snapshot.form.height === '' ? '待补充' : `${number(Number(snapshot.form.height), 2)} mm`],

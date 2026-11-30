@@ -559,15 +559,15 @@
             <div class="field"><label for="height">包装高</label><div class="unit-input"><input id="height" name="height" type="number" min="0" step="0.01" placeholder="0"><span class="unit">mm</span></div></div>
             <div class="field"><label for="weight">包装重量</label><div class="unit-input"><input id="weight" name="weight" type="number" min="0" step="0.01" placeholder="0"><span class="unit">g</span></div></div>
             <div class="field"><label for="price">销售价</label><div class="unit-input"><input id="price" name="price" type="number" min="0" step="0.01" placeholder="0"><span class="unit">USD</span></div></div>
-            <div class="field"><label for="feeDate">FBA 配送日期</label><input id="feeDate" name="feeDate" type="date"></div>
+            <div class="field"><label for="feeSeason">FBA 费率季节</label><select id="feeSeason" name="feeSeason"><option value="nonpeak">淡季</option><option value="peak">旺季</option></select></div>
           </div>
-          <details class="form-note"><summary>查看计费规则</summary><div class="note-content">先按美国包装三边自动匹配小号标准尺寸 1 或大号标准尺寸，德国、英国、加拿大沿用同一尺寸档；英国和德国不再匹配信封档。美国大号标准尺寸体积重按英寸体积 ÷ 139，加拿大、德国和英国体积重按 mm³ ÷ 5000，并按各国表格进位。四国都不另加 3.5%。空运：体积重 = 体积（m³）× 167，取实际重量与体积重的较大值，再乘各国 USD/kg 报价。海运：整柜美元报价 ÷ 63.5 × 单件体积（mm³ ÷ 1,000,000,000），按体积分摊，非整柜最低起运报价。海运和空运按所选日期判断季节：10月15日至次年1月14日为旺季，其余为淡季。</div></details>
+          <details class="form-note"><summary>查看计费规则</summary><div class="note-content">先按美国包装三边自动匹配小号标准尺寸 1 或大号标准尺寸，德国、英国、加拿大沿用同一尺寸档；英国和德国不再匹配信封档。美国大号标准尺寸体积重按英寸体积 ÷ 139，加拿大、德国和英国体积重按 mm³ ÷ 5000，并按各国表格进位。四国都不另加 3.5%。空运：体积重 = 体积（m³）× 167，取实际重量与体积重的较大值，再乘各国 USD/kg 报价。海运：整柜美元报价 ÷ 63.5 × 单件体积（mm³ ÷ 1,000,000,000），按体积分摊，非整柜最低起运报价。空运和海运按所选淡季或旺季报价。</div></details>
           <div class="actions"><button class="btn primary" type="submit">确认参数并计算费用</button><button class="btn" type="button" id="clearBtn">清空</button></div>
         </form>
       </aside>
 
       <section class="panel results" aria-live="polite">
-        <div class="results-head"><div class="results-title"><div class="section-kicker">COST SNAPSHOT</div><h2>四国费用结果</h2><p id="resultHint">请填写产品参数并选择配送日期。</p></div><div class="results-head-actions"><button class="btn" id="exportReportBtn" type="button">导出报告</button><button class="btn" id="openHistoryBtn" type="button">历史记录</button></div><div class="derived"><div class="metric-group product-metrics"><div class="metric"><span>包装体积</span><b id="volumeValue">—</b></div><div class="metric"><span>空运计费重</span><b id="airWeightValue">—</b></div><div class="metric"><span>当前售价</span><b id="priceValue">—</b></div><div class="metric"><span>配送日期</span><b id="seasonValue">—</b><small class="season-badge peak" id="seasonBadge">—</small></div></div></div></div>
+        <div class="results-head"><div class="results-title"><div class="section-kicker">COST SNAPSHOT</div><h2>四国费用结果</h2><p id="resultHint">请填写产品参数并选择淡季或旺季。</p></div><div class="results-head-actions"><button class="btn" id="exportReportBtn" type="button">导出报告</button><button class="btn" id="openHistoryBtn" type="button">历史记录</button></div><div class="derived"><div class="metric-group product-metrics"><div class="metric"><span>包装体积</span><b id="volumeValue">—</b></div><div class="metric"><span>空运计费重</span><b id="airWeightValue">—</b></div><div class="metric"><span>当前售价</span><b id="priceValue">—</b></div><div class="metric"><span>费率季节</span><b id="seasonValue">—</b><small class="season-badge peak" id="seasonBadge">—</small></div></div></div></div>
         <div class="country-grid">
           <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇺🇸</span>美国</div><div class="country-meta"><span class="currency">USD</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>亚马逊表列配送费</small></div><strong class="cost-value pending pending-calculated" id="usFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="usAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="usAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="usSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="usSeaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">非 FBA 尾程<small>Zone 6 · 两项取高</small><small class="tail-detail" id="usTailDetail"></small></div><strong class="cost-value pending pending-calculated" id="usTailValue">待计算</strong></div></div></article>
           <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇩🇪</span>德国</div><div class="country-meta"><span class="currency">EUR</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>德国仅限德国本地费率</small></div><strong class="cost-value pending pending-calculated" id="deFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="deAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="deAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="deSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="deSeaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">非 FBA 尾程<small>基础价＋按kg计费</small><small class="tail-detail" id="deTailDetail"></small></div><strong class="cost-value pending pending-calculated" id="deTailValue">待计算</strong></div></div></article>
@@ -584,7 +584,7 @@
   <dialog class="api-dialog" id="exportDialog" aria-labelledby="exportDialogTitle"><div class="api-dialog-head"><h2 id="exportDialogTitle">请选择导出格式</h2><button class="api-dialog-close" id="closeExportBtn" type="button" aria-label="关闭导出格式">×</button></div><div class="api-dialog-body"><div class="actions"><button class="btn primary" id="exportExcelBtn" type="button">导出 Excel</button><button class="btn" id="exportPdfBtn" type="button">导出 PDF</button></div></div></dialog>
   <script type="module" src="./report.bundle.js?v=20261117-report-empty-pending"></script>
   <script type="module">
-    import { calculateUsFba, calculateCanadaFba, getLocalDateIso, getUsFeeSeason } from './fba-calculator.mjs';
+    import { calculateUsFba, calculateCanadaFba, getSelectedFeeSeason } from './fba-calculator.mjs';
     import { calculateEuropeFba } from './europe-fba.mjs';
     import { calculateSeaFreight } from './sea-freight.mjs?v=20261113-sea';
     import { calculateAirFreight } from './air-freight.mjs?v=20261117-air';
@@ -599,22 +599,21 @@
       element.classList.toggle('pending-calculated', state === 'calculated');
       element.classList.toggle('pending-supplement', state === 'supplement');
     }
-    const today = getLocalDateIso();
     const fxRates = { CAD: null, EUR: null, GBP: null };
     let seaResults = null;
     let airResults = null;
-    document.querySelector('#feeDate').value = today;
+    document.querySelector('#feeSeason').value = 'nonpeak';
     function updateDerived() {
       const volume = number('length') * number('width') * number('height');
       const airWeight = volume / 1e9 * 167 * 1000;
       document.querySelector('#volumeValue').textContent = volume ? `${format(volume)} mm³` : '—';
       document.querySelector('#airWeightValue').textContent = airWeight ? `${format(Math.max(number('weight'), airWeight), 1)} g` : '—';
       document.querySelector('#priceValue').textContent = number('price') ? `$${format(number('price'))}` : '—';
-      const date = document.querySelector('#feeDate').value;
-      document.querySelector('#seasonValue').textContent = date || '—';
-      const season = getUsFeeSeason(date);
+      const selectedSeason = document.querySelector('#feeSeason').value;
+      document.querySelector('#seasonValue').textContent = selectedSeason === 'peak' ? '旺季' : selectedSeason === 'nonpeak' ? '淡季' : '—';
+      const season = getSelectedFeeSeason(selectedSeason);
       const badge = document.querySelector('#seasonBadge');
-      badge.textContent = season?.season || '未选择';
+      badge.textContent = season ? '已选择' : '未选择';
       badge.classList.toggle('peak', season?.season === '旺季');
     }
     form.addEventListener('input', () => {
@@ -662,9 +661,9 @@
       resetSea();
       resetTail();
       resetEuropeFba();
-      document.querySelector('#feeDate').value = today;
+      document.querySelector('#feeSeason').value = 'nonpeak';
       updateDerived();
-      document.querySelector('#resultHint').textContent = '请填写产品参数并选择配送日期。';
+      document.querySelector('#resultHint').textContent = '请填写产品参数并选择淡季或旺季。';
       setPendingState(document.querySelector('#usFbaValue'), 'calculated', '待计算');
       setPendingState(document.querySelector('#caFbaValue'), 'calculated', '待计算');
       updateAnalysis();
@@ -723,13 +722,13 @@
     function calculateAir() {
       const dimensionsMm = ['length', 'width', 'height'].map(number);
       const weightG = number('weight');
-      const date = document.querySelector('#feeDate').value;
-      if (dimensionsMm.some(value => !Number.isFinite(value) || value <= 0) || !Number.isFinite(weightG) || weightG <= 0 || !getUsFeeSeason(date)) {
+      const season = document.querySelector('#feeSeason').value;
+      if (dimensionsMm.some(value => !Number.isFinite(value) || value <= 0) || !Number.isFinite(weightG) || weightG <= 0 || !getSelectedFeeSeason(season)) {
         resetAir();
         return;
       }
       airResults = Object.fromEntries(['US', 'DE', 'GB', 'CA'].map(country =>
-        [country, calculateAirFreight({ country, date, weightG, dimensionsMm })]));
+        [country, calculateAirFreight({ country, season, weightG, dimensionsMm })]));
       renderAir();
     }
     function renderAir() {
@@ -759,13 +758,13 @@
     }
     function calculateSea() {
       const dimensionsMm = ['length', 'width', 'height'].map(number);
-      const date = document.querySelector('#feeDate').value;
-      if (dimensionsMm.some(value => !Number.isFinite(value) || value <= 0) || !getUsFeeSeason(date)) {
+      const season = document.querySelector('#feeSeason').value;
+      if (dimensionsMm.some(value => !Number.isFinite(value) || value <= 0) || !getSelectedFeeSeason(season)) {
         resetSea();
         return;
       }
       seaResults = Object.fromEntries(['US', 'DE', 'GB', 'CA'].map(country =>
-        [country, calculateSeaFreight({ country, date, dimensionsMm })]));
+        [country, calculateSeaFreight({ country, season, dimensionsMm })]));
       renderSea();
     }
     function renderSea() {
@@ -811,13 +810,13 @@
       }
       const dimensionsMm = ['length', 'width', 'height'].map(number);
       const weightG = number('weight');
-      const date = document.querySelector('#feeDate').value;
-      if (dimensionsMm.some(value => !Number.isFinite(value) || value <= 0) || !Number.isFinite(weightG) || weightG <= 0 || !date) {
+      const season = document.querySelector('#feeSeason').value;
+      if (dimensionsMm.some(value => !Number.isFinite(value) || value <= 0) || !Number.isFinite(weightG) || weightG <= 0 || !getSelectedFeeSeason(season)) {
         resetEuropeFba();
         return;
       }
       for (const [country, symbol] of [['DE', '€'], ['GB', '£']]) {
-        const result = calculateEuropeFba({ country, dimensionsMm, weightG, date, sizeTier });
+        const result = calculateEuropeFba({ country, dimensionsMm, weightG, season, sizeTier });
         const value = document.querySelector(`#${country.toLowerCase()}FbaValue`);
         if (result.status !== 'ok') {
           setPendingState(value, 'supplement', result.reason);
@@ -857,9 +856,10 @@
     }
     function calculateFba() {
       const result = document.querySelector('#usFbaValue');
-      if (['length', 'width', 'height', 'weight', 'price'].some(id => number(id) <= 0) || !document.querySelector('#feeDate').value) {
+      const season = document.querySelector('#feeSeason').value;
+      if (['length', 'width', 'height', 'weight', 'price'].some(id => number(id) <= 0) || !getSelectedFeeSeason(season)) {
          setPendingState(result, 'supplement', '请填写完整参数');
-        document.querySelector('#resultHint').textContent = '请填写包装长宽高、包装重量、售价和配送日期。';
+        document.querySelector('#resultHint').textContent = '请填写包装长宽高、包装重量、售价并选择淡季或旺季。';
         updateAnalysis();
         return;
       }
@@ -868,7 +868,7 @@
         dimensionsMm,
         weightG: number('weight'),
         priceUsd: number('price'),
-        date: document.querySelector('#feeDate').value
+        season
       });
       calculateEuropeFbaFees(fee.status === 'ok' ? (fee.tier === '小号标准尺寸 1' ? 'small-standard-1' : 'large-standard') : null);
        if (fee.status === 'ok') {
@@ -881,7 +881,7 @@
         dimensionsMm,
         weightG: number('weight'),
         sizeTier: fee.tier === '小号标准尺寸 1' ? 'small' : 'large',
-        date: document.querySelector('#feeDate').value
+        season
       });
       const caValue = document.querySelector('#caFbaValue');
        if (caResult.status === 'ok') {
@@ -981,9 +981,11 @@
       document.querySelector('#resultHint').textContent = '这是历史测算快照，如需使用最新费率，请重新计算。';
     }
     function setFormFromSnapshot(snapshot) {
-      for (const key of ['productName', 'length', 'width', 'height', 'weight', 'price', 'feeDate']) {
+      for (const key of ['productName', 'length', 'width', 'height', 'weight', 'price', 'feeSeason']) {
         const element = document.querySelector(`#${key}`);
-        if (element) element.value = snapshot.form?.[key] ?? '';
+        if (element) element.value = key === 'feeSeason'
+          ? (snapshot.form?.feeSeason || (snapshot.season === '旺季' ? 'peak' : snapshot.season === '淡季' ? 'nonpeak' : ''))
+          : snapshot.form?.[key] ?? '';
       }
       updateDerived();
     }
@@ -1015,7 +1017,7 @@
         const action = (label, handler) => { const button = document.createElement('button'); button.type = 'button'; button.className = 'btn'; button.textContent = label; button.addEventListener('click', handler); actions.append(button); };
         action('查看', () => {
           const snapshot = record.snapshot;
-          const lines = [`${snapshot.form?.productName || '未命名产品'} · ${snapshot.form?.feeDate || '待补充'}`, `尺寸：${snapshot.form?.length || '—'} × ${snapshot.form?.width || '—'} × ${snapshot.form?.height || '—'} mm`, `重量：${snapshot.form?.weight || '—'} g`, ...(snapshot.countries || []).map(country => `${country.name}：${country.totalUsd === null ? country.status : `${country.totalUsd.toFixed(2)} USD`}`)];
+          const lines = [`${snapshot.form?.productName || '未命名产品'} · ${snapshot.seasonLabel || snapshot.form?.feeSeason || '待补充'}`, `尺寸：${snapshot.form?.length || '—'} × ${snapshot.form?.width || '—'} × ${snapshot.form?.height || '—'} mm`, `重量：${snapshot.form?.weight || '—'} g`, ...(snapshot.countries || []).map(country => `${country.name}：${country.totalUsd === null ? country.status : `${country.totalUsd.toFixed(2)} USD`}`)];
           window.alert(lines.join('\n'));
         });
         action('加载到当前页面', () => { setFormFromSnapshot(record.snapshot); applyHistoricalSnapshot(record.snapshot); historyDialog.close?.(); });

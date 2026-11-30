@@ -17,10 +17,10 @@ const apiConfig = () => getStoredChatConfig(window.localStorage, {
   model: document.querySelector('#apiModel')?.value
 });
 
-const missingLabels = { length: '包装长', width: '包装宽', height: '包装高', weight: '包装重量', price: '售价', feeDate: 'FBA配送日期' };
+const missingLabels = { length: '包装长', width: '包装宽', height: '包装高', weight: '包装重量', price: '售价', feeSeason: 'FBA费率季节' };
 
 function currentFormValues() {
-  return Object.fromEntries(['productName', 'length', 'width', 'height', 'weight', 'price', 'feeDate'].map(key => [key, document.querySelector(`#${key}`)?.value || '']));
+  return Object.fromEntries(['productName', 'length', 'width', 'height', 'weight', 'price', 'feeSeason'].map(key => [key, document.querySelector(`#${key}`)?.value || '']));
 }
 
 function missingReply(missing) {
@@ -69,7 +69,7 @@ function readPageSnapshot() {
 }
 
 function formSummaryReply(values) {
-  const labels = { productName: '产品名称', length: '包装长', width: '包装宽', height: '包装高', weight: '包装重量', price: '售价', feeDate: 'FBA配送日期' };
+  const labels = { productName: '产品名称', length: '包装长', width: '包装宽', height: '包装高', weight: '包装重量', price: '售价', feeSeason: 'FBA费率季节' };
   const missing = missingFormFieldKeys(values);
   const entries = Object.entries(labels).map(([key, label]) => `${label}：${values[key] || '待补充'}`);
   return `${entries.join('；')}。${missing.length ? `还缺少：${missing.map(key => labels[key]).join('、')}。` : '必填参数已完整。'}`;
@@ -213,8 +213,8 @@ function UserMessage() {
 
 function ConfirmationCard({ data }) {
   const [state, setState] = useState('pending');
-  const labels = { productName: '产品名称', length: '包装长 (mm)', width: '包装宽 (mm)', height: '包装高 (mm)', weight: '包装重量 (g)', price: '售价 (USD)', feeDate: 'FBA配送日期' };
-  const missingLabels = { length: '包装长', width: '包装宽', height: '包装高', weight: '包装重量', price: '售价', feeDate: 'FBA配送日期' };
+  const labels = { productName: '产品名称', length: '包装长 (mm)', width: '包装宽 (mm)', height: '包装高 (mm)', weight: '包装重量 (g)', price: '售价 (USD)', feeSeason: 'FBA费率季节' };
+  const missingLabels = { length: '包装长', width: '包装宽', height: '包装高', weight: '包装重量', price: '售价', feeSeason: 'FBA费率季节' };
   const confirm = () => {
     if (data.missing?.length) return;
     window.__artCostDeskCalculate?.();

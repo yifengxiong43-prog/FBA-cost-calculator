@@ -1,4 +1,4 @@
-import { getUsFeeSeason } from './fba-calculator.mjs';
+import { getUsFeeSeason, getSelectedFeeSeason } from './fba-calculator.mjs';
 
 // 美德英加头程计算-陈畅.xlsx, Sheet1!A14:F21.
 // Rates are USD per chargeable kilogram. The supplied workbook lists the same
@@ -13,14 +13,14 @@ const AIR_QUOTES_USD_PER_KG = {
 
 const AIR_DIMENSIONAL_FACTOR = 167;
 
-export function calculateAirFreight({ country, date, weightG, dimensionsMm }) {
+export function calculateAirFreight({ country, date, season: selectedSeason, weightG, dimensionsMm }) {
   if (!Number.isFinite(weightG) || weightG <= 0) throw new TypeError('请提供有效的包装重量。');
   if (!Array.isArray(dimensionsMm) || dimensionsMm.length !== 3
     || dimensionsMm.some(value => !Number.isFinite(value) || value <= 0)) {
     throw new TypeError('请提供有效的包装长宽高尺寸。');
   }
-  const season = getUsFeeSeason(date);
-  if (!season) throw new TypeError('请提供有效的配送日期。');
+  const season = selectedSeason ? getSelectedFeeSeason(selectedSeason) : getUsFeeSeason(date);
+  if (!season) throw new TypeError('请提供有效的淡旺季。');
   if (!Object.hasOwn(AIR_QUOTES_USD_PER_KG, country)) throw new TypeError('该国家没有空运报价。');
 
   const volumeM3 = dimensionsMm[0] * dimensionsMm[1] * dimensionsMm[2] / 1e9;
