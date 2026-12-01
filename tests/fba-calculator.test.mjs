@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateCanadaFba, calculateUsFba, getLocalDateIso, getUsFeeSeason } from '../fba-calculator.mjs';
+import { calculateCanadaFba, calculateFbaFuelSurcharge, calculateUsFba, getLocalDateIso, getUsFeeSeason } from '../fba-calculator.mjs';
 
 test('formats the local calendar date for the default delivery date', () => {
   assert.equal(getLocalDateIso(new Date(2026, 10, 13, 12, 0, 0)), '2026-11-13');
@@ -61,6 +61,16 @@ test('uses the imported US peak-season table', () => {
   assert.equal(result.total, 2.62);
   assert.equal(result.season, '旺季');
   assert.equal(result.ratePeriod, '2026-10-15 至 2027-01-14');
+});
+
+test('calculates the documented 3.5% fuel surcharge separately for US and Canada', () => {
+  assert.deepEqual(calculateFbaFuelSurcharge({ country: 'US', baseFee: 6.29 }), {
+    status: 'ok', country: 'US', currency: 'USD', rate: 0.035, amount: 0.22
+  });
+  assert.deepEqual(calculateFbaFuelSurcharge({ country: 'CA', baseFee: 15.32 }), {
+    status: 'ok', country: 'CA', currency: 'CAD', rate: 0.035, amount: 0.54
+  });
+  assert.equal(calculateFbaFuelSurcharge({ country: 'DE', baseFee: 4.21 }).status, 'not_applicable');
 });
 
 test('calculates Canada peak and 2027 non-peak rates separately', () => {

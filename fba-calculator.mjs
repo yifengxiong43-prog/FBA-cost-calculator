@@ -62,6 +62,26 @@ export function getUsFeeSeason(date) {
 
 export const getCanadaFeeSeason = getUsFeeSeason;
 
+// Amazon's supplied 2026 US and Canada rate cards state that a 3.5%
+// fuel and logistics-related surcharge applies to FBA fulfillment fees.
+export const FBA_FUEL_SURCHARGE_RATE = 0.035;
+
+export function calculateFbaFuelSurcharge({ country, baseFee }) {
+  const currencies = { US: 'USD', CA: 'CAD' };
+  const currency = currencies[country];
+  if (!currency) return { status: 'not_applicable', country, currency: null, amount: null };
+  if (!Number.isFinite(baseFee) || baseFee < 0) {
+    return { status: 'pending', country, currency, amount: null, rate: FBA_FUEL_SURCHARGE_RATE };
+  }
+  return {
+    status: 'ok',
+    country,
+    currency,
+    rate: FBA_FUEL_SURCHARGE_RATE,
+    amount: Math.round(baseFee * FBA_FUEL_SURCHARGE_RATE * 100) / 100
+  };
+}
+
 // The page exposes an explicit season selector. Keep the date based helper
 // above for old snapshots and callers, while allowing the calculator to run
 // without inventing a calendar date.
