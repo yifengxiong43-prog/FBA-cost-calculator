@@ -63,6 +63,23 @@ test('uses the imported US peak-season table', () => {
   assert.equal(result.ratePeriod, '2026-10-15 至 2027-01-14');
 });
 
+test('calculates the 2027 Small oversize example from the Amazon table', () => {
+  const input = { dimensionsMm: [1371.6, 863.6, 88.9], weightG: 18597, priceUsd: 20 };
+  const nonpeak = calculateUsFba({ ...input, date: '2027-02-10' });
+  assert.equal(nonpeak.status, 'ok');
+  assert.equal(nonpeak.tier, 'Small oversize');
+  assert.equal(nonpeak.billedWeightLb, 47);
+  assert.equal(nonpeak.total, 27.10);
+  const peak = calculateUsFba({ ...input, date: '2026-11-10' });
+  assert.equal(peak.total, 46.54);
+});
+
+test('does not apply Small oversize rates to countries without supplied rates', () => {
+  const result = calculateCanadaFba({ dimensionsMm: [1371.6, 863.6, 88.9], weightG: 18597, sizeTier: 'small-oversize', date: '2027-02-10' });
+  assert.equal(result.status, 'unsupported');
+  assert.equal(result.total, null);
+});
+
 test('calculates the documented 3.5% fuel surcharge separately for US and Canada', () => {
   assert.deepEqual(calculateFbaFuelSurcharge({ country: 'US', baseFee: 6.29 }), {
     status: 'ok', country: 'US', currency: 'USD', rate: 0.035, amount: 0.22

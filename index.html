@@ -566,7 +566,7 @@
             <div class="field"><label for="price">销售价</label><div class="unit-input"><input id="price" name="price" type="number" min="0" step="0.01" placeholder="0"><span class="unit">USD</span></div></div>
             <div class="field"><label for="feeSeason">FBA 费率季节</label><select id="feeSeason" name="feeSeason"><option value="nonpeak">淡季</option><option value="peak">旺季</option></select></div>
           </div>
-          <details class="form-note"><summary>查看计费规则</summary><div class="note-content">先按美国包装三边自动匹配小号标准尺寸 1 或大号标准尺寸，德国、英国、加拿大沿用同一尺寸档；英国和德国不再匹配信封档。美国大号标准尺寸体积重按英寸体积 ÷ 139，加拿大、德国和英国体积重按 mm³ ÷ 5000，并按各国表格进位。美国和加拿大的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用。空运：体积重 = 体积（m³）× 167，取实际重量与体积重的较大值，再乘各国 USD/kg 报价。海运：整柜美元报价 ÷ 63.5 × 单件体积（mm³ ÷ 1,000,000,000），按体积分摊，非整柜最低起运报价。空运和海运按所选淡季或旺季报价。</div></details>
+          <details class="form-note"><summary>查看计费规则</summary><div class="note-content">先按美国包装三边自动匹配小号标准尺寸 1、大号标准尺寸或 Small oversize；德国、英国、加拿大沿用已接入的标准尺寸档。Small oversize 仅美国已接入：计费重不超过50 lb，最长边不超过72英寸，最长边加周长不超过130英寸；体积重按 oversize 规则计算并向上取整到整磅。美国大号标准尺寸体积重按英寸体积 ÷ 139，加拿大、德国和英国体积重按 mm³ ÷ 5000，并按各国表格进位。美国和加拿大的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用。空运：体积重 = 体积（m³）× 167，取实际重量与体积重的较大值，再乘各国 USD/kg 报价。海运：整柜美元报价 ÷ 63.5 × 单件体积（mm³ ÷ 1,000,000,000），按体积分摊，非整柜最低起运报价。空运和海运按所选淡季或旺季报价。</div></details>
           <div class="actions"><button class="btn primary" type="submit">确认参数并计算费用</button><button class="btn" type="button" id="clearBtn">清空</button></div>
         </form>
       </aside>
@@ -580,7 +580,7 @@
           <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇨🇦</span>加拿大</div><div class="country-meta"><span class="currency">CAD</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>亚马逊配送费</small><small class="fba-total-note" id="caFbaTotalNote">FBA总价（含燃油费）：待计算</small><small class="fba-surcharge-note is-pending" id="caFbaSurchargeNote">燃油及物流附加费：待计算</small></div><strong class="cost-value pending pending-calculated" id="caFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="caAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="caAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="caSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="caSeaValue">待计算</strong></div></div></article>
         </div>
         <section class="fx-section"><div class="fx-title"><strong>实时汇率 · USD 基准</strong><div class="fx-actions"><span id="fxUpdated">获取中</span><button class="fx-refresh" type="button" id="refreshRatesBtn">更新汇率</button></div></div><div class="fx-grid"><div class="fx-item"><span>美国 · USD</span><b>1.0000</b></div><div class="fx-item"><span>德国 · EUR</span><b id="fxEUR">—</b></div><div class="fx-item"><span>英国 · GBP</span><b id="fxGBP">—</b></div><div class="fx-item"><span>加拿大 · CAD</span><b id="fxCAD">—</b></div></div></section>
-        <details class="result-notes"><summary>费用资料与说明</summary><div class="result-notes-content"><div class="status-bar"><span class="status waiting"><i></i>美国 FBA：2026 非旺季、2026 旺季、2027 非旺季已接入</span><span class="status waiting"><i></i>加拿大 FBA：2026 非旺季、2026 旺季、2027 非旺季已接入</span><span class="status waiting"><i></i>英国、德国 FBA：2026 淡季、2026 旺季已接入；2027 年 1 月 15 日起沿用 2026 淡季</span><span class="status waiting"><i></i>四国海运、空运：淡旺季参考价已接入；美德非 FBA 尾程已接入</span></div><p class="footnote">美国和加拿大按资料中的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用或现有合计；该附加费自 2026 年 4 月 17 日起适用，旺季同样适用。英国和德国资料未列出同一项 3.5% 附加费。美国和加拿大未覆盖的日期或尺寸档会显示待补，不套用相邻年份费率。英国和德国 FBA 使用《亚马逊欧英物流费用-包含淡旺季》中的英国本地、德国仅限德国列；包裹计费重量取实际重量与体积重量（mm³ ÷ 5,000）中的较大值，并按100克进位。空运来源：美德英加头程计算-陈畅.xlsx，体积重 = 体积（m³）× 167，实际重量与体积重取高，报价为美国 12、德国 10.08、英国 10.64、加拿大 9.94 USD/kg。海运来源：美德英加头程计算-陈畅.xlsx，40HQ / 63.5 m³；报价随行情变动，仅供参考，原表未注明有效年份。按用户确认的季节区间选择报价；不额外推算装柜损耗或附加费。美元分摊金额按页面当前汇率折算为各国币种；汇率不可用时保留 USD。非 FBA 尾程来源：美、德非FBA尾程算法-甘咏珊.pdf。美国按用户指定的估算口径，比较 Zone 6 重量价格与 Cubic 体积价格并取高；Cubic 按立方英尺换算（mm³ ÷ 28,316,846.592），上限0.6 ft³，重量上限20lb，超过任一表范围不出最终报价；该取高方式不代表已核验的承运商结算规则。德国尾程按8.54＋包装重量kg×0.42＋0.6欧元计算，公斤数不向上取整。汇率来源：Frankfurter API（ECB），备用 irfanokr/currency-api。</p></div></details>
+        <details class="result-notes"><summary>费用资料与说明</summary><div class="result-notes-content"><div class="status-bar"><span class="status waiting"><i></i>美国 FBA：标准尺寸与 Small oversize 费率已接入</span><span class="status waiting"><i></i>加拿大 FBA：2026 非旺季、2026 旺季、2027 非旺季已接入</span><span class="status waiting"><i></i>英国、德国 FBA：2026 淡季、2026 旺季已接入；2027 年 1 月 15 日起沿用 2026 淡季</span><span class="status waiting"><i></i>四国海运、空运：淡旺季参考价已接入；美德非 FBA 尾程已接入</span></div><p class="footnote">美国和加拿大按资料中的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用或现有合计；该附加费自 2026 年 4 月 17 日起适用，旺季同样适用。英国和德国资料未列出同一项 3.5% 附加费。美国 Small oversize 使用美国 PDF 中的 2026 淡季、2026 旺季和 2027 淡季费率；加拿大、英国和德国当前资料未接入 Small oversize 费率，显示待补充，不套用标准尺寸价格。英国和德国 FBA 使用《亚马逊欧英物流费用-包含淡旺季》中的英国本地、德国仅限德国列；包裹计费重量取实际重量与体积重量（mm³ ÷ 5,000）中的较大值，并按100克进位。空运来源：美德英加头程计算-陈畅.xlsx，体积重 = 体积（m³）× 167，实际重量与体积重取高，报价为美国 12、德国 10.08、英国 10.64、加拿大 9.94 USD/kg。海运来源：美德英加头程计算-陈畅.xlsx，40HQ / 63.5 m³；报价随行情变动，仅供参考，原表未注明有效年份。按用户确认的季节区间选择报价；不额外推算装柜损耗或附加费。美元分摊金额按页面当前汇率折算为各国币种；汇率不可用时保留 USD。非 FBA 尾程来源：美、德非FBA尾程算法-甘咏珊.pdf。美国按用户指定的估算口径，比较 Zone 6 重量价格与 Cubic 体积价格并取高；Cubic 按立方英尺换算（mm³ ÷ 28,316,846.592），上限0.6 ft³，重量上限20lb，超过任一表范围不出最终报价；该取高方式不代表已核验的承运商结算规则。德国尾程按8.54＋包装重量kg×0.42＋0.6欧元计算，公斤数不向上取整。汇率来源：Frankfurter API（ECB），备用 irfanokr/currency-api。</p></div></details>
       </section>
     </section>
   </main>
@@ -921,7 +921,10 @@
         priceUsd: number('price'),
         season
       });
-      calculateEuropeFbaFees(fee.status === 'ok' ? (fee.tier === '小号标准尺寸 1' ? 'small-standard-1' : 'large-standard') : null);
+      const sharedStandardTier = fee.status === 'ok'
+        ? (fee.tier === '小号标准尺寸 1' ? 'small-standard-1' : fee.tier === '大号标准尺寸' ? 'large-standard' : null)
+        : null;
+      calculateEuropeFbaFees(sharedStandardTier);
        if (fee.status === 'ok') {
          result.textContent = `$${fee.total.toFixed(2)} USD`;
          result.classList.remove('pending', 'pending-calculated', 'pending-supplement');
@@ -932,7 +935,7 @@
       const caResult = calculateCanadaFba({
         dimensionsMm,
         weightG: number('weight'),
-        sizeTier: fee.tier === '小号标准尺寸 1' ? 'small' : 'large',
+        sizeTier: sharedStandardTier === 'small-standard-1' ? 'small' : sharedStandardTier === 'large-standard' ? 'large' : 'small-oversize',
         season
       });
       const caValue = document.querySelector('#caFbaValue');

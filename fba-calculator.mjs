@@ -19,6 +19,19 @@ const US_PEAK_RATES = {
   }
 };
 
+// 2027 introduces Small oversize for products that previously used the
+// Extra-large 0–50 lb tier. The 2026 tables keep the old Extra-large rates;
+// 2027 non-peak uses the new Small oversize rates.
+const US_SMALL_OVERSIZE_RATES = {
+  '2026': {
+    nonpeak: [[25.56, 0.38], [26.33, 0.38], [26.33, 0.38]],
+    peak: [[28.29, 0.38], [29.06, 0.38], [29.06, 0.38]]
+  },
+  '2027': {
+    nonpeak: [[13.44, 0.28], [14.22, 0.28], [14.22, 0.28]]
+  }
+};
+
 const CA_RATES = {
   '2026': {
     standard: {
@@ -127,14 +140,36 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
   const dimensionalLb = inches[0] * inches[1] * inches[2] / 139;
   const fitsSmall = inches.every((value, index) => value <= [15, 12, 0.75][index] + 1e-10);
   const fitsLarge = inches.every((value, index) => value <= [18, 14, 8][index] + 1e-10);
-  const sizeTier = fitsSmall && unitLb <= 1 ? 'small-standard-1' : fitsLarge ? 'large-standard' : null;
+  const oversizeDimensionalLb = inches[0] * Math.max(inches[1], 2) * Math.max(inches[2], 2) / 139;
+  const oversizeBillableLb = Math.max(unitLb, oversizeDimensionalLb);
+  const girthIn = 2 * (inches[1] + inches[2]);
+  const fitsSmallOversize = !fitsLarge
+    && inches[0] > 37
+    && inches[0] <= 72
+    && inches[0] + girthIn <= 130 + 1e-10
+    && oversizeBillableLb <= 50 + 1e-10;
+  const sizeTier = fitsSmall && unitLb <= 1
+    ? 'small-standard-1'
+    : fitsLarge
+      ? 'large-standard'
+      : fitsSmallOversize
+        ? 'small-oversize'
+        : null;
   if (!sizeTier) return { status: 'unsupported', total: null, reason: '包装尺寸超出已录入的美国标准尺寸档范围。' };
 
   const priceIndex = priceUsd < 10 ? 0 : priceUsd <= 50 ? 1 : 2;
   let baseFee;
   let billedWeightLb;
   let tier;
-  if (sizeTier === 'small-standard-1') {
+  if (sizeTier === 'small-oversize') {
+    const seasonKey = feeSeason.season === '旺季' ? 'peak' : 'nonpeak';
+    const oversizeRates = US_SMALL_OVERSIZE_RATES[String(rateYear)]?.[seasonKey];
+    if (!oversizeRates) return { status: 'missing_rate', total: null, tier: 'Small oversize', season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, reason: `${feeSeason.ratePeriod} 的美国 Small oversize 费率资料尚未导入。` };
+    billedWeightLb = Math.ceil(oversizeBillableLb - 1e-10);
+    const [firstLb, perLb] = oversizeRates[priceIndex];
+    baseFee = firstLb + Math.max(0, billedWeightLb - 1) * perLb;
+    tier = 'Small oversize';
+  } else if (sizeTier === 'small-standard-1') {
     const index = SMALL_STANDARD_MAX_LB.findIndex(max => unitLb <= max + 1e-10);
     if (index < 0) return { status: 'unsupported', total: null, reason: '小号标准尺寸 1 的费率表最高到 16 盎司。' };
     baseFee = rates.small[index][priceIndex];
@@ -152,11 +187,15 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
     }
     tier = '大号标准尺寸';
   }
-  return { status: 'ok', currency: 'USD', tier, billedWeightLb, total: Math.round(baseFee * 100) / 100, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, rateYear };
+  return { status: 'ok', currency: 'USD', tier, billedWeightLb, dimensionalWeightLb: sizeTier === 'small-oversize' ? oversizeDimensionalLb : dimensionalLb, total: Math.round(baseFee * 100) / 100, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, rateYear };
 }
 
 export function calculateCanadaFba({ dimensionsMm, weightG, sizeTier = 'large-standard', date, season }) {
   validateCommon({ dimensionsMm, weightG, date, season }, false);
+  if (sizeTier === 'small-oversize') {
+    const feeSeason = resolveFeeSeason(date, season);
+    return { status: 'unsupported', currency: 'CAD', total: null, tier: 'Small oversize', season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, reason: '加拿大当前资料未接入 Small oversize 费率。' };
+  }
   const feeSeason = resolveFeeSeason(date, season);
   const rateYear = season ? (feeSeason.season === '旺季' ? 2026 : 2027)
     : (feeSeason.season === '旺季' ? Number(feeSeason.ratePeriod.slice(0, 4)) : Number(date.slice(0, 4)));
