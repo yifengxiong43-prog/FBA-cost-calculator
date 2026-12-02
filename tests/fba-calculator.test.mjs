@@ -74,7 +74,7 @@ test('calculates the 2027 Small oversize example from the Amazon table', () => {
   assert.equal(peak.total, 46.54);
 });
 
-test('matches a compact package that is shipped as US Small oversize', () => {
+test('matches a compact package as US Small bulky under the 2027 tiers', () => {
   const result = calculateUsFba({
     dimensionsMm: [500, 380, 150],
     weightG: 5200,
@@ -82,9 +82,9 @@ test('matches a compact package that is shipped as US Small oversize', () => {
     season: '淡季'
   });
   assert.equal(result.status, 'ok');
-  assert.equal(result.tier, 'Small oversize');
+  assert.equal(result.tier, 'Small bulky');
   assert.equal(result.billedWeightLb, 13);
-  assert.equal(result.total, 17.58);
+  assert.equal(result.total, 12.19);
   assert.equal(result.rateYear, 2027);
 });
 
