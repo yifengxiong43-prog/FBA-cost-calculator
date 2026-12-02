@@ -727,8 +727,8 @@
         align-items: baseline;
       }
       .fba-cost-row {
-        flex: 1.35 1 0;
-        min-height: 100px;
+        flex: 0 0 118px;
+        min-height: 118px;
         padding: 9px;
       }
       .fba-cost-row .cost-value {
@@ -739,12 +739,36 @@
     @media (min-width: 981px) {
       .results, .results-head, .country-grid, .fx-section, .result-notes { min-width: 0; }
       .fba-cost-row .fba-total-note,
-      .fba-cost-row .fba-surcharge-note,
-      .fba-cost-row .cost-value {
+      .fba-cost-row .fba-surcharge-note {
         white-space: normal;
         overflow: visible;
         text-overflow: clip;
       }
+      .cost-row:not(.fba-cost-row) .cost-value,
+      .fba-cost-row .cost-value {
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
+      }
+    }
+    @media (min-width: 981px) and (max-width: 1380px) {
+      .country-grid { height: 450px; }
+      .fba-cost-row {
+        grid-template-columns: minmax(0, 1fr) minmax(72px, 42%);
+        grid-template-rows: none;
+        row-gap: 0;
+        flex-basis: 142px;
+        min-height: 142px;
+      }
+      .fba-cost-row .cost-label { grid-column: auto; }
+      .fba-cost-row .cost-value {
+        grid-column: auto;
+        justify-self: auto;
+        width: auto;
+        font-size: 13px;
+      }
+      .cost-row:not(.fba-cost-row) { min-height: 74px; }
+      .cost-row:not(.fba-cost-row) .cost-value { font-size: 13px; }
     }
 </style>
 </head>
@@ -1332,5 +1356,3 @@
   <script type="module" src="./chatbot.bundle.js?v=20261116-live-confirm"></script>
 </body>
 </html>
-
-\r\n
