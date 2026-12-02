@@ -74,6 +74,20 @@ test('calculates the 2027 Small oversize example from the Amazon table', () => {
   assert.equal(peak.total, 46.54);
 });
 
+test('matches a compact package that is shipped as US Small oversize', () => {
+  const result = calculateUsFba({
+    dimensionsMm: [500, 380, 150],
+    weightG: 5200,
+    priceUsd: 99,
+    season: '淡季'
+  });
+  assert.equal(result.status, 'ok');
+  assert.equal(result.tier, 'Small oversize');
+  assert.equal(result.billedWeightLb, 13);
+  assert.equal(result.total, 17.58);
+  assert.equal(result.rateYear, 2027);
+});
+
 test('does not apply Small oversize rates to countries without supplied rates', () => {
   const result = calculateCanadaFba({ dimensionsMm: [1371.6, 863.6, 88.9], weightG: 18597, sizeTier: 'small-oversize', date: '2027-02-10' });
   assert.equal(result.status, 'unsupported');
@@ -116,7 +130,7 @@ test('reports weights beyond the large standard rate table instead of extrapolat
 
 test('reports packages outside both supported size tiers', () => {
   const result = calculateUsFba({
-    dimensionsMm: [600, 400, 250],
+    dimensionsMm: [2000, 400, 250],
     weightG: 50, dimensionalWeightG: 40, priceUsd: 10, date: '2026-03-01'
   });
   assert.equal(result.status, 'unsupported');

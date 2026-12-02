@@ -144,7 +144,6 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
   const oversizeBillableLb = Math.max(unitLb, oversizeDimensionalLb);
   const girthIn = 2 * (inches[1] + inches[2]);
   const fitsSmallOversize = !fitsLarge
-    && inches[0] > 37
     && inches[0] <= 72
     && inches[0] + girthIn <= 130 + 1e-10
     && oversizeBillableLb <= 50 + 1e-10;
