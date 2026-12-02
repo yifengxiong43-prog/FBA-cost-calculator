@@ -697,39 +697,53 @@
       background: transparent;
     }
 
-    /* Keep desktop country cards balanced: use the available results height
-       while keeping each fee row readable and avoiding stretched blank space. */
+    /* Keep desktop result cards compact and let fee rows read as one clear stack. */
     @media (min-width: 981px) {
       .country-grid {
-        flex: 1 1 auto;
-        min-height: 420px;
-        grid-template-rows: auto;
+        flex: 0 0 auto;
+        min-width: 0;
+        min-height: 0;
+        height: 360px;
+        grid-template-rows: minmax(0, 1fr);
         align-items: stretch;
       }
       .country-card {
         min-height: 0;
+        height: 100%;
         display: flex;
         flex-direction: column;
       }
       .country-body {
         flex: 1 1 auto;
-        display: grid;
-        grid-template-rows: minmax(140px, .9fr) repeat(3, minmax(58px, 1fr));
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
         padding: 8px 12px 10px;
       }
       .cost-row {
-        flex: none;
-        min-height: 0;
+        flex: 1 1 0;
+        min-height: 52px;
         padding: 9px 0;
         align-items: baseline;
       }
       .fba-cost-row {
-        min-height: 102px;
+        flex: 1.35 1 0;
+        min-height: 100px;
         padding: 9px;
       }
       .fba-cost-row .cost-value {
         align-self: start;
         padding-top: 1px;
+      }
+    }
+    @media (min-width: 981px) {
+      .results, .results-head, .country-grid, .fx-section, .result-notes { min-width: 0; }
+      .fba-cost-row .fba-total-note,
+      .fba-cost-row .fba-surcharge-note,
+      .fba-cost-row .cost-value {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
       }
     }
 </style>
