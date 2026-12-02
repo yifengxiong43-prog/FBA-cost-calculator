@@ -526,7 +526,213 @@
       .results-head-actions { margin-top: 10px; justify-content: flex-start; }
       .results-head > .derived { margin-top: 10px; }
     }
-  </style>
+
+    /* FBA fee row: keep the base fee prominent and group surcharge details in a calm green block. */
+    .fba-cost-row {
+      align-items: stretch;
+      gap: 12px;
+      margin: 0 -4px;
+      padding: 8px 10px;
+      border: 1px solid #cde6da;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #f1faf6 0%, #fbfefc 100%);
+    }
+    .fba-cost-row .cost-label {
+      display: grid;
+      flex: 1 1 auto;
+      min-width: 0;
+      align-content: center;
+      gap: 2px;
+      color: #315d52;
+    }
+    .fba-cost-row .cost-title {
+      display: block;
+      color: #174f43;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .fba-cost-row .cost-label small {
+      margin-top: 0;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .fba-cost-row .fba-total-note {
+      margin-top: 3px;
+      padding-top: 3px;
+      border-top: 1px solid #d8eee4;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .fba-cost-row .fba-total-note.is-pending {
+      color: var(--amber);
+    }
+    .fba-cost-row .fba-surcharge-note {
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 1px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #e5f4ed;
+      color: #3b7565;
+      font-size: 9px;
+      line-height: 1.25;
+    }
+    .fba-cost-row .fba-surcharge-note.is-pending {
+      background: #fff4df;
+      color: var(--amber);
+    }
+    .fba-cost-row .cost-value {
+      flex: 0 0 40%;
+      min-width: 0;
+      align-self: center;
+      color: #0f6e58;
+      font-size: 17px;
+      font-weight: 850;
+      line-height: 1.12;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    .fba-cost-row .cost-value.pending {
+      font-size: 12px;
+    }
+    @media (max-width: 1180px) {
+      .fba-cost-row .cost-value { flex-basis: 42%; font-size: 15px; }
+      .fba-cost-row .cost-value.pending { font-size: 11px; }
+    }
+    @media (max-width: 640px) {
+      .fba-cost-row { gap: 8px; padding: 7px 8px; }
+      .fba-cost-row .cost-title { font-size: 11px; }
+      .fba-cost-row .cost-value { flex-basis: 38%; font-size: 14px; }
+      .fba-cost-row .cost-value.pending { font-size: 10px; }
+    }
+
+    /* Keep the FBA amount and its supporting notes readable in the narrow country cards. */
+    .fba-cost-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(86px, 38%);
+      align-items: center;
+      column-gap: 10px;
+      min-height: 86px;
+      margin: 0 -2px;
+      padding: 9px 10px;
+    }
+    .fba-cost-row .cost-label {
+      min-width: 0;
+      align-content: center;
+    }
+    .fba-cost-row .cost-value {
+      width: auto;
+      min-width: 0;
+      flex: none;
+      align-self: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    .fba-cost-row .cost-value.pending {
+      font-size: 11px;
+    }
+    .fba-cost-row .fba-total-note,
+    .fba-cost-row .fba-surcharge-note {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+    @media (max-width: 1180px) {
+      .fba-cost-row {
+        grid-template-columns: minmax(0, 1fr) minmax(78px, 40%);
+        column-gap: 8px;
+        min-height: 80px;
+      }
+      .fba-cost-row .cost-value { font-size: 14px; }
+      .fba-cost-row .cost-value.pending { font-size: 10px; }
+    }
+    @media (max-width: 640px) {
+      .fba-cost-row {
+        grid-template-columns: minmax(0, 1fr) minmax(72px, 38%);
+        min-height: 74px;
+        padding: 7px 8px;
+      }
+      .fba-cost-row .cost-value { font-size: 13px; }
+      .fba-cost-row .cost-value.pending { font-size: 10px; }
+    }
+    @media (min-width: 1181px) and (max-width: 1380px) {
+      .fba-cost-row {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        row-gap: 4px;
+        min-height: 104px;
+      }
+      .fba-cost-row .cost-label { grid-column: 1; }
+      .fba-cost-row .cost-value {
+        grid-column: 1;
+        justify-self: end;
+        width: auto;
+      }
+    }
+
+    /* Keep the supporting FBA figures readable on four narrow cards. */
+    .fba-cost-row .cost-value {
+      align-self: start;
+      padding-top: 2px;
+    }
+    .fba-cost-row .fba-total-note,
+    .fba-cost-row .fba-surcharge-note {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.1px;
+    }
+    .fba-cost-row .fba-surcharge-note {
+      padding-left: 0;
+      padding-right: 0;
+      background: transparent;
+    }
+
+    /* Keep desktop country cards balanced: use the available results height
+       while keeping each fee row readable and avoiding stretched blank space. */
+    @media (min-width: 981px) {
+      .country-grid {
+        flex: 1 1 auto;
+        min-height: 420px;
+        grid-template-rows: auto;
+        align-items: stretch;
+      }
+      .country-card {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .country-body {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-rows: minmax(140px, .9fr) repeat(3, minmax(58px, 1fr));
+        padding: 8px 12px 10px;
+      }
+      .cost-row {
+        flex: none;
+        min-height: 0;
+        padding: 9px 0;
+        align-items: baseline;
+      }
+      .fba-cost-row {
+        min-height: 102px;
+        padding: 9px;
+      }
+      .fba-cost-row .cost-value {
+        align-self: start;
+        padding-top: 1px;
+      }
+    }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -566,7 +772,7 @@
             <div class="field"><label for="price">销售价</label><div class="unit-input"><input id="price" name="price" type="number" min="0" step="0.01" placeholder="0"><span class="unit">USD</span></div></div>
             <div class="field"><label for="feeSeason">FBA 费率季节</label><select id="feeSeason" name="feeSeason"><option value="nonpeak">淡季</option><option value="peak">旺季</option></select></div>
           </div>
-          <details class="form-note"><summary>查看计费规则</summary><div class="note-content">先按美国包装三边自动匹配小号标准尺寸 1、大号标准尺寸或 Small oversize；德国、英国、加拿大沿用已接入的标准尺寸档。Small oversize 仅美国已接入：计费重不超过50 lb，最长边不超过72英寸，最长边加周长不超过130英寸；体积重按 oversize 规则计算并向上取整到整磅。美国大号标准尺寸体积重按英寸体积 ÷ 139，加拿大、德国和英国体积重按 mm³ ÷ 5000，并按各国表格进位。美国和加拿大的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用。空运：体积重 = 体积（m³）× 167，取实际重量与体积重的较大值，再乘各国 USD/kg 报价。海运：整柜美元报价 ÷ 63.5 × 单件体积（mm³ ÷ 1,000,000,000），按体积分摊，非整柜最低起运报价。空运和海运按所选淡季或旺季报价。</div></details>
+          <details class="form-note"><summary>查看计费规则</summary><div class="note-content">美国按包装三边自动匹配小号标准尺寸 1、大号标准尺寸、Small bulky、Medium bulky、Large bulky、Extra-large bulky 或 Small oversize；计费重取实际重量与体积重较大值并向上取整到整磅。2027 年 Small bulky 为最长边≤28 英寸、次长边≤24 英寸、最短边≤20 英寸且长加围长≤130 英寸；Small oversize 为最长边≤72 英寸且长加围长≤130 英寸。德国、英国、加拿大沿用已接入的标准尺寸档。美国大号标准尺寸体积重按英寸体积 ÷ 139，加拿大、德国和英国体积重按 mm³ ÷ 5000，并按各国表格进位。美国和加拿大的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用。空运：体积重 = 体积（m³）× 167，取实际重量与体积重的较大值，再乘各国 USD/kg 报价。海运：整柜美元报价 ÷ 63.5 × 单件体积（mm³ ÷ 1,000,000,000），按体积分摊，非整柜最低起运报价。空运和海运按所选淡季或旺季报价。</div></details>
           <div class="actions"><button class="btn primary" type="submit">确认参数并计算费用</button><button class="btn" type="button" id="clearBtn">清空</button></div>
         </form>
       </aside>
@@ -574,13 +780,13 @@
       <section class="panel results" aria-live="polite">
         <div class="results-head"><div class="results-title"><div class="section-kicker">COST SNAPSHOT</div><h2>四国费用结果</h2><p id="resultHint">请填写产品参数并选择淡季或旺季。</p></div><div class="results-head-actions"><button class="btn" id="exportReportBtn" type="button">导出报告</button><button class="btn" id="openHistoryBtn" type="button">历史记录</button></div><div class="derived"><div class="metric-group product-metrics"><div class="metric"><span>包装体积</span><b id="volumeValue">—</b></div><div class="metric"><span>空运计费重</span><b id="airWeightValue">—</b></div><div class="metric"><span>当前售价</span><b id="priceValue">—</b></div><div class="metric"><span>费率季节</span><b id="seasonValue">—</b><small class="season-badge peak" id="seasonBadge">—</small></div></div></div></div>
         <div class="country-grid">
-          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇺🇸</span>美国</div><div class="country-meta"><span class="currency">USD</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>亚马逊表列配送费</small><small class="fba-total-note" id="usFbaTotalNote">FBA总价（含燃油费）：待计算</small><small class="fba-surcharge-note is-pending" id="usFbaSurchargeNote">燃油及物流附加费：待计算</small></div><strong class="cost-value pending pending-calculated" id="usFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="usAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="usAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="usSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="usSeaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">非 FBA 尾程<small>Zone 6 · 两项取高</small><small class="tail-detail" id="usTailDetail"></small></div><strong class="cost-value pending pending-calculated" id="usTailValue">待计算</strong></div></div></article>
-          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇩🇪</span>德国</div><div class="country-meta"><span class="currency">EUR</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>德国仅限德国本地费率</small><small class="fba-total-note" id="deFbaTotalNote">FBA总价：待计算</small><small class="fba-surcharge-note" id="deFbaSurchargeNote">燃油及物流附加费：当前资料未列出</small></div><strong class="cost-value pending pending-calculated" id="deFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="deAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="deAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="deSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="deSeaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">非 FBA 尾程<small>基础价＋按kg计费</small><small class="tail-detail" id="deTailDetail"></small></div><strong class="cost-value pending pending-calculated" id="deTailValue">待计算</strong></div></div></article>
-          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇬🇧</span>英国</div><div class="country-meta"><span class="currency">GBP</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>英国本地费率</small><small class="fba-total-note" id="gbFbaTotalNote">FBA总价：待计算</small><small class="fba-surcharge-note" id="gbFbaSurchargeNote">燃油及物流附加费：当前资料未列出</small></div><strong class="cost-value pending pending-calculated" id="gbFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="gbAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="gbAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="gbSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="gbSeaValue">待计算</strong></div></div></article>
-          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇨🇦</span>加拿大</div><div class="country-meta"><span class="currency">CAD</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row"><div class="cost-label">FBA 费用<small>亚马逊配送费</small><small class="fba-total-note" id="caFbaTotalNote">FBA总价（含燃油费）：待计算</small><small class="fba-surcharge-note is-pending" id="caFbaSurchargeNote">燃油及物流附加费：待计算</small></div><strong class="cost-value pending pending-calculated" id="caFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="caAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="caAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="caSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="caSeaValue">待计算</strong></div></div></article>
+          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇺🇸</span>美国</div><div class="country-meta"><span class="currency">USD</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row fba-cost-row"><div class="cost-label"><span class="cost-title">FBA 费用</span><small>亚马逊表列配送费</small><small class="fba-total-note" id="usFbaTotalNote">FBA总价（含燃油费）：待计算</small><small class="fba-surcharge-note is-pending" id="usFbaSurchargeNote">燃油及物流附加费：待计算</small></div><strong class="cost-value pending pending-calculated" id="usFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="usAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="usAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="usSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="usSeaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">非 FBA 尾程<small>Zone 6 · 两项取高</small><small class="tail-detail" id="usTailDetail"></small></div><strong class="cost-value pending pending-calculated" id="usTailValue">待计算</strong></div></div></article>
+          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇩🇪</span>德国</div><div class="country-meta"><span class="currency">EUR</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row fba-cost-row"><div class="cost-label"><span class="cost-title">FBA 费用</span><small>德国仅限德国本地费率</small><small class="fba-total-note" id="deFbaTotalNote">FBA总价：待计算</small><small class="fba-surcharge-note" id="deFbaSurchargeNote">燃油及物流附加费：当前资料未列出</small></div><strong class="cost-value pending pending-calculated" id="deFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="deAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="deAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="deSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="deSeaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">非 FBA 尾程<small>基础价＋按kg计费</small><small class="tail-detail" id="deTailDetail"></small></div><strong class="cost-value pending pending-calculated" id="deTailValue">待计算</strong></div></div></article>
+          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇬🇧</span>英国</div><div class="country-meta"><span class="currency">GBP</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row fba-cost-row"><div class="cost-label"><span class="cost-title">FBA 费用</span><small>英国本地费率</small><small class="fba-total-note" id="gbFbaTotalNote">FBA总价：待计算</small><small class="fba-surcharge-note" id="gbFbaSurchargeNote">燃油及物流附加费：当前资料未列出</small></div><strong class="cost-value pending pending-calculated" id="gbFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="gbAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="gbAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="gbSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="gbSeaValue">待计算</strong></div></div></article>
+          <article class="country-card is-ready"><div class="country-head"><div class="country-name"><span class="flag">🇨🇦</span>加拿大</div><div class="country-meta"><span class="currency">CAD</span><span class="country-status ready">已接入</span></div></div><div class="country-body"><div class="cost-row fba-cost-row"><div class="cost-label"><span class="cost-title">FBA 费用</span><small>亚马逊配送费</small><small class="fba-total-note" id="caFbaTotalNote">FBA总价（含燃油费）：待计算</small><small class="fba-surcharge-note is-pending" id="caFbaSurchargeNote">燃油及物流附加费：待计算</small></div><strong class="cost-value pending pending-calculated" id="caFbaValue">待计算</strong></div><div class="cost-row"><div class="cost-label">空运头程<small id="caAirNote">计费重量 × USD/kg</small></div><strong class="cost-value pending pending-calculated" id="caAirValue">待计算</strong></div><div class="cost-row"><div class="cost-label">海运头程<small id="caSeaNote">单件体积分摊 · 参考价</small></div><strong class="cost-value pending pending-calculated" id="caSeaValue">待计算</strong></div></div></article>
         </div>
         <section class="fx-section"><div class="fx-title"><strong>实时汇率 · USD 基准</strong><div class="fx-actions"><span id="fxUpdated">获取中</span><button class="fx-refresh" type="button" id="refreshRatesBtn">更新汇率</button></div></div><div class="fx-grid"><div class="fx-item"><span>美国 · USD</span><b>1.0000</b></div><div class="fx-item"><span>德国 · EUR</span><b id="fxEUR">—</b></div><div class="fx-item"><span>英国 · GBP</span><b id="fxGBP">—</b></div><div class="fx-item"><span>加拿大 · CAD</span><b id="fxCAD">—</b></div></div></section>
-        <details class="result-notes"><summary>费用资料与说明</summary><div class="result-notes-content"><div class="status-bar"><span class="status waiting"><i></i>美国 FBA：标准尺寸与 Small oversize 费率已接入</span><span class="status waiting"><i></i>加拿大 FBA：2026 非旺季、2026 旺季、2027 非旺季已接入</span><span class="status waiting"><i></i>英国、德国 FBA：2026 淡季、2026 旺季已接入；2027 年 1 月 15 日起沿用 2026 淡季</span><span class="status waiting"><i></i>四国海运、空运：淡旺季参考价已接入；美德非 FBA 尾程已接入</span></div><p class="footnote">美国和加拿大按资料中的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用或现有合计；该附加费自 2026 年 4 月 17 日起适用，旺季同样适用。英国和德国资料未列出同一项 3.5% 附加费。美国 Small oversize 使用美国 PDF 中的 2026 淡季、2026 旺季和 2027 淡季费率；加拿大、英国和德国当前资料未接入 Small oversize 费率，显示待补充，不套用标准尺寸价格。英国和德国 FBA 使用《亚马逊欧英物流费用-包含淡旺季》中的英国本地、德国仅限德国列；包裹计费重量取实际重量与体积重量（mm³ ÷ 5,000）中的较大值，并按100克进位。空运来源：美德英加头程计算-陈畅.xlsx，体积重 = 体积（m³）× 167，实际重量与体积重取高，报价为美国 12、德国 10.08、英国 10.64、加拿大 9.94 USD/kg。海运来源：美德英加头程计算-陈畅.xlsx，40HQ / 63.5 m³；报价随行情变动，仅供参考，原表未注明有效年份。按用户确认的季节区间选择报价；不额外推算装柜损耗或附加费。美元分摊金额按页面当前汇率折算为各国币种；汇率不可用时保留 USD。非 FBA 尾程来源：美、德非FBA尾程算法-甘咏珊.pdf。美国按用户指定的估算口径，比较 Zone 6 重量价格与 Cubic 体积价格并取高；Cubic 按立方英尺换算（mm³ ÷ 28,316,846.592），上限0.6 ft³，重量上限20lb，超过任一表范围不出最终报价；该取高方式不代表已核验的承运商结算规则。德国尾程按8.54＋包装重量kg×0.42＋0.6欧元计算，公斤数不向上取整。汇率来源：Frankfurter API（ECB），备用 irfanokr/currency-api。</p></div></details>
+        <details class="result-notes"><summary>费用资料与说明</summary><div class="result-notes-content"><div class="status-bar"><span class="status waiting"><i></i>美国 FBA：标准尺寸、Bulky 与 Small oversize 费率已接入</span><span class="status waiting"><i></i>加拿大 FBA：2026 非旺季、2026 旺季、2027 非旺季已接入</span><span class="status waiting"><i></i>英国、德国 FBA：2026 淡季、2026 旺季已接入；2027 年 1 月 15 日起沿用 2026 淡季</span><span class="status waiting"><i></i>四国海运、空运：淡旺季参考价已接入；美德非 FBA 尾程已接入</span></div><p class="footnote">美国和加拿大按资料中的 3.5% 燃油及物流附加费单独显示，不并入 FBA 主费用或现有合计；该附加费自 2026 年 4 月 17 日起适用，旺季同样适用。英国和德国资料未列出同一项 3.5% 附加费。美国 Bulky 与 Small oversize 使用美国 PDF 中对应年份和淡旺季费率；加拿大、英国和德国当前资料未接入 Bulky／Small oversize 费率，显示待补充，不套用标准尺寸价格。英国和德国 FBA 使用《亚马逊欧英物流费用-包含淡旺季》中的英国本地、德国仅限德国列；包裹计费重量取实际重量与体积重量（mm³ ÷ 5,000）中的较大值，并按100克进位。空运来源：美德英加头程计算-陈畅.xlsx，体积重 = 体积（m³）× 167，实际重量与体积重取高，报价为美国 12、德国 10.08、英国 10.64、加拿大 9.94 USD/kg。海运来源：美德英加头程计算-陈畅.xlsx，40HQ / 63.5 m³；报价随行情变动，仅供参考，原表未注明有效年份。按用户确认的季节区间选择报价；不额外推算装柜损耗或附加费。美元分摊金额按页面当前汇率折算为各国币种；汇率不可用时保留 USD。非 FBA 尾程来源：美、德非FBA尾程算法-甘咏珊.pdf。美国按用户指定的估算口径，比较 Zone 6 重量价格与 Cubic 体积价格并取高；Cubic 按立方英尺换算（mm³ ÷ 28,316,846.592），上限0.6 ft³，重量上限20lb，超过任一表范围不出最终报价；该取高方式不代表已核验的承运商结算规则。德国尾程按8.54＋包装重量kg×0.42＋0.6欧元计算，公斤数不向上取整。汇率来源：Frankfurter API（ECB），备用 irfanokr/currency-api。</p></div></details>
       </section>
     </section>
   </main>
@@ -947,7 +1153,7 @@
        }
       renderFbaSurcharge('CA', caResult);
       document.querySelector('#resultHint').textContent = fee.status === 'ok'
-        ? `计算完成 · ${fee.tier} · 美国计费重 ${fee.billedWeightLb} lb · 加拿大计费重 ${caResult.shippingWeightG || '—'} g · ${fee.ratePeriod}`
+        ? `计算完成 · ${fee.tier} · 美国 ${fee.rateYear || '—'} 年${fee.season}费率 · 美国计费重 ${fee.billedWeightLb} lb · 加拿大计费重 ${caResult.shippingWeightG || '—'} g · ${fee.ratePeriod}`
         : fee.reason;
       updateAnalysis({ us: fee, ca: caResult });
     }

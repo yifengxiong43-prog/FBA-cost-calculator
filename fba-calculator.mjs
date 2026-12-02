@@ -32,6 +32,31 @@ const US_SMALL_OVERSIZE_RATES = {
   }
 };
 
+// US bulky tiers use the greater of unit and dimensional weight. The 2027
+// table splits the former bulky tiers into small/medium/large/extra-large.
+const US_BULKY_RATES = {
+  '2026': {
+    nonpeak: {
+      'small-bulky': [7.55, 0.38],
+      'large-bulky': [9.35, 0.38],
+      'extra-large-bulky': [26.33, 0.38]
+    },
+    peak: {
+      'small-bulky': [8.59, 0.38],
+      'large-bulky': [10.39, 0.38],
+      'extra-large-bulky': [29.06, 0.38]
+    }
+  },
+  '2027': {
+    nonpeak: {
+      'small-bulky': [7.51, 0.39],
+      'medium-bulky': [7.66, 0.39],
+      'large-bulky': [9.88, 0.39],
+      'extra-large-bulky': [10.09, 0.39]
+    }
+  }
+};
+
 const CA_RATES = {
   '2026': {
     standard: {
@@ -143,7 +168,18 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
   const oversizeDimensionalLb = inches[0] * Math.max(inches[1], 2) * Math.max(inches[2], 2) / 139;
   const oversizeBillableLb = Math.max(unitLb, oversizeDimensionalLb);
   const girthIn = 2 * (inches[1] + inches[2]);
+  const fitsWithin = (limits) => inches.every((value, index) => value <= limits[index] + 1e-10)
+    && inches[0] + girthIn <= 130 + 1e-10
+    && oversizeBillableLb <= 50 + 1e-10;
+  const bulkyTier = rateYear === 2027
+    ? (fitsWithin([28, 24, 20]) ? 'small-bulky'
+      : fitsWithin([37, 28, 20]) ? 'medium-bulky'
+        : fitsWithin([52, 28, 28]) ? 'large-bulky'
+          : fitsWithin([59, 33, 33]) ? 'extra-large-bulky' : null)
+    : (fitsWithin([37, 28, 20]) ? 'small-bulky'
+      : fitsWithin([59, 33, 33]) ? 'large-bulky' : null);
   const fitsSmallOversize = !fitsLarge
+    && !bulkyTier
     && inches[0] <= 72
     && inches[0] + girthIn <= 130 + 1e-10
     && oversizeBillableLb <= 50 + 1e-10;
@@ -151,6 +187,8 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
     ? 'small-standard-1'
     : fitsLarge
       ? 'large-standard'
+      : bulkyTier
+        ? bulkyTier
       : fitsSmallOversize
         ? 'small-oversize'
         : null;
@@ -160,14 +198,19 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
   let baseFee;
   let billedWeightLb;
   let tier;
-  if (sizeTier === 'small-oversize') {
+  if (sizeTier.endsWith('-bulky') || sizeTier === 'small-oversize') {
     const seasonKey = feeSeason.season === '旺季' ? 'peak' : 'nonpeak';
-    const oversizeRates = US_SMALL_OVERSIZE_RATES[String(rateYear)]?.[seasonKey];
-    if (!oversizeRates) return { status: 'missing_rate', total: null, tier: 'Small oversize', season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, reason: `${feeSeason.ratePeriod} 的美国 Small oversize 费率资料尚未导入。` };
+    const rateTable = sizeTier === 'small-oversize' ? US_SMALL_OVERSIZE_RATES : US_BULKY_RATES;
+    const rawTierRates = rateTable[String(rateYear)]?.[seasonKey]?.[sizeTier]
+      || (sizeTier === 'small-oversize' ? rateTable[String(rateYear)]?.[seasonKey]?.[priceIndex] : null);
+    const displayTier = sizeTier === 'small-oversize'
+      ? 'Small oversize'
+      : ({ 'small-bulky': 'Small bulky', 'medium-bulky': 'Medium bulky', 'large-bulky': 'Large bulky', 'extra-large-bulky': 'Extra-large bulky' }[sizeTier] || sizeTier);
+    if (!rawTierRates) return { status: 'missing_rate', total: null, tier: displayTier, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, reason: `${feeSeason.ratePeriod} 的美国 ${displayTier} 费率资料尚未导入。` };
     billedWeightLb = Math.ceil(oversizeBillableLb - 1e-10);
-    const [firstLb, perLb] = oversizeRates[priceIndex];
+    const [firstLb, perLb] = rawTierRates;
     baseFee = firstLb + Math.max(0, billedWeightLb - 1) * perLb;
-    tier = 'Small oversize';
+    tier = displayTier;
   } else if (sizeTier === 'small-standard-1') {
     const index = SMALL_STANDARD_MAX_LB.findIndex(max => unitLb <= max + 1e-10);
     if (index < 0) return { status: 'unsupported', total: null, reason: '小号标准尺寸 1 的费率表最高到 16 盎司。' };
@@ -186,7 +229,7 @@ export function calculateUsFba({ dimensionsMm, weightG, dimensionalWeightG: _pro
     }
     tier = '大号标准尺寸';
   }
-  return { status: 'ok', currency: 'USD', tier, billedWeightLb, dimensionalWeightLb: sizeTier === 'small-oversize' ? oversizeDimensionalLb : dimensionalLb, total: Math.round(baseFee * 100) / 100, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, rateYear };
+  return { status: 'ok', currency: 'USD', tier, billedWeightLb, dimensionalWeightLb: sizeTier.endsWith('-bulky') || sizeTier === 'small-oversize' ? oversizeDimensionalLb : dimensionalLb, total: Math.round(baseFee * 100) / 100, season: feeSeason.season, ratePeriod: feeSeason.ratePeriod, rateYear };
 }
 
 export function calculateCanadaFba({ dimensionsMm, weightG, sizeTier = 'large-standard', date, season }) {
